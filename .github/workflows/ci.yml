@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.os }} / Go ${{ matrix.go }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        go: [stable]
+        include:
+          - os: ubuntu-latest
+            go: '1.22.x'
+    defaults:
+      run:
+        shell: bash
+    env:
+      CGO_ENABLED: '0'
+      GOTOOLCHAIN: local
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache-dependency-path: go.mod
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l cmd internal)"
+          if [[ -n "$unformatted" ]]; then
+            printf 'Run gofmt on:\n%s\n' "$unformatted"
+            exit 1
+          fi
+      - name: Vet
+        run: go vet ./...
+      - name: Test compiler and interpreter
+        run: go test ./...
+      - name: Build standalone CLI
+        run: go build -trimpath -o dist/ ./cmd/maat
+      - name: Smoke-test compilation and interpretation
+        run: |
+          executable=./dist/maat
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            executable+=.exe
+          fi
+          example=examples/𓉐/basics/𓂀.maat
+          "$executable" --check "$example" > "$RUNNER_TEMP/maat-check.txt"
+          test ! -s "$RUNNER_TEMP/maat-check.txt"
+          "$executable" "$example" > "$RUNNER_TEMP/maat-actual.txt"
+          printf '𓏺' > "$RUNNER_TEMP/maat-expected.txt"
+          cmp "$RUNNER_TEMP/maat-expected.txt" "$RUNNER_TEMP/maat-actual.txt"
+      - name: Upload native build
+        if: matrix.go == 'stable'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maat-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+          path: dist/maat*
+          if-no-files-found: error
+          retention-days: 7
+
+  success:
+    name: CI passed
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all matrix checks to pass
+        shell: bash
+        env:
+          RESULT: ${{ needs.check.result }}
+        run: test "$RESULT" = success

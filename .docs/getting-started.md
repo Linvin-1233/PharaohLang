@@ -1,5 +1,7 @@
 # Getting started
 
+To use `maat` from any directory without building it yourself, see [installation](installation.md) for prebuilt downloads and PATH setup.
+
 ## Build and run
 
 From the repository root, use Go 1.22 or later to build the standalone executable.
