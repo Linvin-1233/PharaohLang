@@ -28,16 +28,18 @@
 - [x] Explicitly separate local validation from the first hosted CI/release run, which requires a maintainer push.
 - Dependencies: tasks 1–3. Scope: verification and task status only.
 
-## Maintainer follow-up (not performed locally)
+## Release follow-up
 
-- [ ] Commit and push the changes; verify hosted CI and require **CI passed** in branch protection.
-- [ ] Approve and push a prerelease tag; verify the published assets and installation on the target systems.
+- [x] Commit and push the changes; verify hosted CI.
+- [ ] Require **CI passed** in branch protection (repository setting, not changed automatically).
+- [x] Publish `v0.1.0-alpha.1`, verify all public downloads and test Windows/amd64 installation and execution.
+- [ ] Runtime-test the other released OS/CPU combinations beyond hosted native CI coverage.
 
 ## 5. Approved command-line installers
 
-- [ ] Add offline Go integration tests for successful install/reinstall, PATH idempotency, invalid input, bad checksums, unexpected archive entries and download failures.
-- [ ] Implement user-local `scripts/install.sh` and `scripts/install.ps1`, with automatic OS/CPU selection and opt-out PATH updates.
-- [ ] Include both scripts in release assets/checksums and update the installation/changelog documentation.
-- [ ] Verify locally and on hosted CI; resume the authorized Alpha publication only after checks pass.
+- [x] Add offline Go integration tests for successful install/reinstall, PATH idempotency, invalid input, bad checksums, unexpected archive entries and download failures.
+- [x] Implement user-local `scripts/install.sh` and `scripts/install.ps1`, with automatic OS/CPU selection and opt-out PATH updates.
+- [x] Include both scripts in release assets/checksums and update the installation/changelog documentation.
+- [x] Verify locally and on hosted CI; resume the authorized Alpha publication only after checks pass.
 - Verify: `go test ./scripts`, `go test ./...`, `go vet ./...`, actionlint, then an actual Alpha release download/install check in temporary directories.
 - Dependencies: tasks 1–4. Scope: installer scripts, tests, release packaging and documentation only.

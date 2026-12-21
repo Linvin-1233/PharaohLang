@@ -79,6 +79,16 @@ Implementation validation on Windows/amd64:
 - Source installation into an isolated `GOBIN` worked. The PowerShell checksum/extraction instructions worked against a generated archive and rejected a wrong checksum, without changing persistent PATH settings.
 - The first hosted Windows run exposed automatic CRLF checkout conversion. A fresh clone with `core.autocrlf=true` reproduced 21 formatting failures; the LF attribute fixes the checkout while still rejecting an intentionally unformatted Go fixture.
 
-Local limits: builds were cross-compiled on Windows, not executed on all target CPUs. Git Bash lacked Info-ZIP's `zip`, so the local packaging check used a Python standard-library ZIP adapter; the Ubuntu `zip` invocation still needs a hosted run. The real GitHub upload/API flow was not exercised.
+Initial local limits: builds were cross-compiled on Windows, not executed on all target CPUs. Git Bash lacked Info-ZIP's `zip`, so the local packaging check used a Python standard-library ZIP adapter. Real Ubuntu packaging and GitHub publishing were subsequently exercised by the Alpha release below.
 
-A maintainer still needs to push the workflows to verify hosted CI, configure branch protection, then approve and push a test prerelease tag to verify GitHub permissions, asset uploading and public downloads end to end. These operations are not performed by local implementation checks.
+## Verified Alpha publication
+
+[`v0.1.0-alpha.1`](https://github.com/Linvin-1233/PharaohLang/releases/tag/v0.1.0-alpha.1) was published on 2026-12-21 from commit `c033a40e04cc61e3379315c338c5775b10e44852`, as a prerelease and not Latest.
+
+- [Hosted CI](https://github.com/Linvin-1233/PharaohLang/actions/runs/50826881904) passed on Windows, Linux and macOS with stable Go, plus Go 1.22 on Linux. This includes the offline platform-specific installer tests.
+- The [tagged release workflow](https://github.com/Linvin-1233/PharaohLang/actions/runs/50828062493) passed reusable CI, all six builds, real Ubuntu ZIP/tar packaging and complete draft-to-public publishing.
+- All nine public assets were downloaded. The eight manifest digests matched independent calculations; installer bytes matched tagged source; archive entries and Unix `0755` modes were correct. ELF, Mach-O and PE headers matched the advertised CPUs, and embedded Go metadata identified the tagged clean commit with disabled CGO and `-trimpath`.
+- The downloaded Windows/amd64 CLI passed compilation checking and exact-output interpretation of the basic shared example.
+- The published PowerShell installer was executed under the existing RemoteSigned policy, without changing execution policy. It downloaded and verified the real release, installed and reinstalled into a temporary LOCALAPPDATA with `-NoPath`, and the installed CLI passed the same smoke checks. Persistent user PATH was unchanged.
+
+Branch protection remains a manual repository setting. Runtime testing of every released OS/CPU combination is still outstanding; hosted native CI and cross-compilation are not equivalent to executing all six downloaded binaries. For user installation commands, see [installation](installation.md).
