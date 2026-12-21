@@ -1,14 +1,19 @@
 # Ma'at (PharaohLang) — Agent Guide
 
-A real programming language project (not a joke). The compiler is written in strict TypeScript.
+Ma'at is implemented in Go and uses only the standard library.
 
 ## Commands
 
 | Action | Command |
 |--------|---------|
-| Build | `npm run build` (runs `tsc`; output in `dist/`) |
+| Build | `go build -o dist/ ./cmd/maat` |
+| Test | `go test ./...` |
+| Vet | `go vet ./...` |
+| Run benchmarks | `go test ./internal/maat -run '^$' -bench . -benchmem` |
 
-No test framework, linter, or formatter is configured yet.
+Format Go code with `gofmt`. The CLI is in `cmd/maat` and language stages are in `internal/maat`.
+Keep the README concise. Write detailed documentation in English under `.docs/` without emoji.
+The programs in `examples/` are shared by the documentation, tests and benchmarks. Other `.maat` files are ignored.
 
 ## Language conventions
 
@@ -30,7 +35,7 @@ Source → Lexer → Parser → AST → Interpreter/Backend
 
 ## File naming
 
-Normal names (README.md, package.json, config files, CI files, AGENTS.md) are fine. Ma'at `.maat` source files should follow Ma'at naming conventions.
+Use conventional names for project files such as `README.md`, `go.mod` and `AGENTS.md`. Ma'at `.maat` source files should follow Ma'at naming conventions.
 
 ## Priorities
 
