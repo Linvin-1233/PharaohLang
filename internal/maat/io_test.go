@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"testing/iotest"
+
+	"maat/internal/maat/compiler"
 )
 
 func TestDecimalGroupsAndRefills(t *testing.T) {
@@ -36,8 +38,8 @@ func TestDecimalGroupsAndRefills(t *testing.T) {
 }
 
 func TestInputErrorsOnDemand(t *testing.T) {
-	read := statement{op: readInteger, target: 1}
-	program := Program{read, {op: writeInteger, target: 1}, read}
+	read := compiler.Statement{Op: compiler.ReadInteger, Target: 1}
+	program := Program{read, {Op: compiler.WriteInteger, Target: 1}, read}
 	for _, invalid := range []string{"-1", "+2", "2\x00", "3\xff", strings.Repeat("9", 55) + "x"} {
 		var out strings.Builder
 		err := Interpret(program, strings.NewReader("42 "+invalid), &out)
@@ -52,7 +54,7 @@ func TestInputErrorsOnDemand(t *testing.T) {
 }
 
 func TestInputIsolation(t *testing.T) {
-	program := Program{{op: readInteger, target: 1}, {op: writeInteger, target: 1}}
+	program := Program{{Op: compiler.ReadInteger, Target: 1}, {Op: compiler.WriteInteger, Target: 1}}
 	for i := 1; i <= 16; i++ {
 		value := strings.Repeat("1234567890", i)
 		t.Run(value[:i], func(t *testing.T) {
@@ -72,7 +74,7 @@ func TestDecimalOutputBoundaries(t *testing.T) {
 	fields := []string{"18446744073709551615", "18446744073709551616", strings.Repeat("1234567890", 1000), "0"}
 	var program Program
 	for range fields {
-		program = append(program, statement{op: readInteger, target: 1}, statement{op: writeInteger, target: 1})
+		program = append(program, compiler.Statement{Op: compiler.ReadInteger, Target: 1}, compiler.Statement{Op: compiler.WriteInteger, Target: 1})
 	}
 	var dst strings.Builder
 	out := bufio.NewWriterSize(&dst, minOutputSize)

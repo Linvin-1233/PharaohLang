@@ -8,6 +8,8 @@ import (
 	"io"
 	"strings"
 	"testing"
+
+	"maat/internal/maat/compiler"
 )
 
 func TestLocalAndSparseTape(t *testing.T) {
@@ -47,9 +49,9 @@ func TestLocalAndSparseTape(t *testing.T) {
 func TestUnaryBatchesPreserveRegister(t *testing.T) {
 	for _, n := range []int{0, 1, batchSize - 1, batchSize, batchSize + 1, 3*batchSize + 1} {
 		program := Program{
-			{op: add, target: 1, amount: int64(n)},
-			{op: printUnary, target: 1},
-			{op: writeInteger, target: 1},
+			{Op: compiler.Add, Target: 1, Amount: int64(n)},
+			{Op: compiler.PrintUnary, Target: 1},
+			{Op: compiler.WriteInteger, Target: 1},
 		}
 		var out bytes.Buffer
 		if err := Interpret(program, nil, &out); err != nil {
@@ -66,7 +68,7 @@ type failedWriter struct{}
 func (failedWriter) Write([]byte) (int, error) { return 0, io.ErrClosedPipe }
 
 func TestOutputIsolation(t *testing.T) {
-	program := Program{{op: flip}, {op: emit}}
+	program := Program{{Op: compiler.Flip}, {Op: compiler.Emit}}
 	if err := Interpret(program, nil, failedWriter{}); !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatalf("flush error lost: %v", err)
 	}

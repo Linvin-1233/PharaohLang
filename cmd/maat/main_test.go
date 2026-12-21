@@ -26,10 +26,20 @@ func TestCommandLine(t *testing.T) {
 
 func TestCheckMode(t *testing.T) {
 	// Running this program would require input.
-	if err := run([]string{"--check", "../../examples/𓊵.maat"}); err != nil {
+	file := filepath.Join(t.TempDir(), "𓂀.maat")
+	source := `𓆓𓂧𓏏𓐍𓆑𓏏𓋴𓊪𓂋𓏏𓂻𓂋𓅱𓋴𓐍𓏏𓉗𓈖𓏏𓐙𓂝𓏏𓏭𓁦𓁦
+𓆓𓂧𓌃𓇋𓈖𓏌𓅱𓀀
+𓇋𓈖𓆓𓁷𓎡𓊹𓉻𓎟𓐙𓂝𓏏𓏭𓁦𓁦
+𓇋𓅱𓀀𓂋𓐍𓎡𓅱𓇋𓂋𓈖𓎡
+𓋴𓆓𓅓𓀀𓎛𓋴𓃀𓈖𓁚
+𓂜𓈖𓅓𓎛𓀀𓅓𓏏𓐍𓈖𓍝
+𓇋𓅱𓀀𓃂𓎡𓅱𓇋𓊗𓏽`
+	if err := os.WriteFile(file, []byte(source), 0600); err != nil {
 		t.Fatal(err)
 	}
-	file := filepath.Join(t.TempDir(), "𓂀.maat")
+	if err := run([]string{"--check", file}); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(file, nil, 0600); err != nil {
 		t.Fatal(err)
 	}

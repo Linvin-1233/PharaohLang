@@ -3,8 +3,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"path/filepath"
-	"strings"
 
 	"maat/internal/maat"
 )
@@ -18,15 +16,7 @@ func run(args []string) error {
 		return fmt.Errorf("Usage: maat [--check] <file.maat>")
 	}
 	path := args[0]
-	name, ok := strings.CutSuffix(filepath.Base(path), ".maat")
-	if !ok || !maat.ValidName(name) {
-		return fmt.Errorf("Expected a hieroglyphic file name with the .maat extension")
-	}
-	source, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	program, err := maat.Compile(string(source))
+	program, err := maat.CompileFile(path)
 	if err != nil || check {
 		return err
 	}

@@ -6,16 +6,17 @@ From the repository root, run the tests and then collect timing and allocation d
 
 ```sh
 go test ./...
-go test ./internal/maat -run '^$' -bench . -benchmem -count 5
+go test ./internal/maat/... ./examples -run '^$' -bench . -benchmem -count 5
 ```
 
 Replace the dot after `-bench` with a benchmark name to measure one group.
 
 | Benchmark | Measured work |
 | --- | --- |
-| [BenchmarkCompiler](../internal/maat/compile_bench_test.go) | Scan source, parse prebuilt tokens or compile from source to AST |
-| [BenchmarkInterpret](../internal/maat/maat_test.go) | Execute precompiled programs with buffered output sent to a discard writer |
-| [BenchmarkSortOutput](../internal/maat/verify_sort_test.go) | Execute three sorts and check the complete unary output |
+| [BenchmarkCompiler](../internal/maat/compiler/compile_bench_test.go) | Scan generated sources, parse prebuilt tokens or compile from source to AST |
+| [BenchmarkCompileExamples](../examples/examples_test.go) | Compile the example sources from memory |
+| [BenchmarkInterpret](../internal/maat/maat_test.go) | Execute precompiled transfer and unary programs, plus [example workloads](../examples/examples_test.go), with buffered output sent to a discard writer |
+| [BenchmarkSortOutput](../examples/examples_test.go) | Execute three sorts and check the complete unary output |
 | [BenchmarkIO](../internal/maat/io_bench_test.go) | Read decimal fields from files or produce and verify buffered output |
 
 Compare medians on the same host and Go version. Divide ns/op by 1,000 for microseconds or 1,000,000 for milliseconds. The Go benchmarks exclude process startup.
@@ -86,7 +87,7 @@ The table shows medians of five rounds. The two Go builds ran in reverse order o
 | Register sort body × 600 | 2,818.64 | 1,213.33 | 5,429 → 12 |
 | Literal with 100,000 strokes | 1,206.80 | 25.83 | 2 → 1 |
 
-Use `-bench BenchmarkCompiler` to include separate lexer and parser timings.
+Use `-bench BenchmarkCompiler` to include separate lexer and parser timings. The current compiler benchmarks generate their own tape and register workloads. The historical numbers above used repeated example bodies, so the two sets of timings are not directly comparable.
 The parser benchmark reuses the tokens of each input without modifying them.
 
 | Experiment | Observation |
@@ -110,7 +111,7 @@ Each program was compiled before timing. Each invocation started with empty mach
 
 ### Go optimization measurements
 
-Use `go test ./internal/maat -run '^$' -bench BenchmarkInterpret -benchmem -benchtime=300ms`
+Use `go test ./internal/maat ./examples -run '^$' -bench BenchmarkInterpret -benchmem -benchtime=300ms`
 for allocation measurements. This benchmark discards output after the Go
 writer buffers it. The table compares five-run medians on the same fixtures
 before and after optimization. The prior version used integer map keys for

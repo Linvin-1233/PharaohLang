@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"maat/internal/maat/compiler"
 )
 
 func BenchmarkIO(b *testing.B) {
@@ -22,7 +24,7 @@ func BenchmarkIO(b *testing.B) {
 		benchmarkInput(b, strings.TrimSpace(strings.Repeat("18446744073709551617 ", 50000)), 50000)
 	})
 	b.Run("Strokes", func(b *testing.B) {
-		benchmarkOutput(b, statement{op: printUnary, target: 1}, strings.Repeat("𓏺", 100000)+"𓂜")
+		benchmarkOutput(b, compiler.Statement{Op: compiler.PrintUnary, Target: 1}, strings.Repeat("𓏺", 100000)+"𓂜")
 	})
 	b.Run("Lines", func(b *testing.B) {
 		var want strings.Builder
@@ -30,8 +32,8 @@ func BenchmarkIO(b *testing.B) {
 			want.WriteString(strconv.Itoa(n))
 			want.WriteByte('\n')
 		}
-		benchmarkOutput(b, statement{op: whilePositive, target: 1, body: Program{
-			{op: writeInteger, target: 1}, {op: decrement, target: 1},
+		benchmarkOutput(b, compiler.Statement{Op: compiler.WhilePositive, Target: 1, Body: Program{
+			{Op: compiler.WriteInteger, Target: 1}, {Op: compiler.Decrement, Target: 1},
 		}}, want.String())
 	})
 }
@@ -63,8 +65,8 @@ func benchmarkInput(b *testing.B, data string, count int) {
 	}
 }
 
-func benchmarkOutput(b *testing.B, body statement, expected string) {
-	program := Program{{op: readInteger, target: 1}, body}
+func benchmarkOutput(b *testing.B, body compiler.Statement, expected string) {
+	program := Program{{Op: compiler.ReadInteger, Target: 1}, body}
 	want := []byte(expected)
 	var out bytes.Buffer
 	out.Grow(len(want))

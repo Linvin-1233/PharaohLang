@@ -1,9 +1,9 @@
 /tmp
 /dist
 
-# Local programs. The examples are also Go test and benchmark fixtures.
+# Track the shared example programs, tests and benchmarks.
 *.maat
-!/examples/*.maat
+!/examples/𓉐/*/*.maat
 
 .vscode/*
 /.idea/

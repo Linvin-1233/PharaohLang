@@ -6,12 +6,29 @@ import (
 	"fmt"
 	"io"
 	"math/big"
+	"net"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
+	"time"
 )
 
 const minOutputSize = 1024
+
+type streamWriter struct {
+	w         io.Writer
+	remaining int64
+}
+
+func (s *streamWriter) Write(p []byte) (int, error) {
+	if int64(len(p)) > s.remaining {
+		return 0, io.ErrShortWrite
+	}
+	n, err := s.w.Write(p)
+	s.remaining -= int64(n)
+	return n, err
+}
 
 // Each execution borrows its own buffers and detaches the streams on return.
 var inputBuffers = sync.Pool{
@@ -54,16 +71,34 @@ func (r *numberReader) release() {
 
 // Keep the peeked bytes until all have been consumed. Peek(1) allows a
 // short interactive read to return without waiting for a full buffer.
-func (r *numberReader) refill() error {
+func (r *numberReader) discardRead() {
 	// pos counts only bytes previously returned by Peek, so Discard cannot block.
 	r.reader.Discard(r.pos)
 	r.pos = 0
 	r.block = nil
+}
+
+func (r *numberReader) refill() error {
+	r.discardRead()
 	if _, err := r.reader.Peek(1); err != nil {
 		return err
 	}
 	r.block, _ = r.reader.Peek(r.reader.Buffered())
 	return nil
+}
+
+func (r *numberReader) readText(count *big.Int) (string, error) {
+	r.discardRead()
+	if count == nil {
+		line, err := r.reader.ReadSlice('\n')
+		return string(line), err
+	}
+	if !count.IsInt64() || count.Int64() > int64(r.reader.Size()) {
+		return "", bufio.ErrBufferFull
+	}
+	buf := make([]byte, count.Int64())
+	_, err := io.ReadFull(r.reader, buf)
+	return string(buf), err
 }
 
 func (r *numberReader) readNumber(dst *big.Int, line int) error {
@@ -151,4 +186,92 @@ func writeUnary(out *bufio.Writer, value *big.Int) error {
 	}
 	_, err := out.WriteString("𓂜")
 	return err
+}
+
+// Only the listener program owns pending. Dispatch transfers ownership to
+// a worker, which shares no registers or buffers with the listener.
+type socketHost struct {
+	port     int64
+	listener net.Listener
+	body     Program
+	pending  net.Conn
+	active   atomic.Int64
+}
+
+func (h *socketHost) serve(listenerProgram Program, output io.Writer) error {
+	if listenerProgram == nil {
+		return errors.New("TCP services need a source file to resolve the listener")
+	}
+	if h.listener == nil {
+		defer func() {
+			if h.listener != nil {
+				h.listener.Close()
+			}
+		}()
+	}
+	defer h.release()
+	return runProgram(listenerProgram, strings.NewReader(""), output, 0, h)
+}
+
+func (h *socketHost) bind() (string, error) {
+	// A suite supplies a listener already bound to an ephemeral port.
+	if h.listener == nil {
+		listener, err := net.Listen("tcp4", fmt.Sprintf("127.0.0.1:%d", h.port))
+		if err != nil {
+			return "", err
+		}
+		h.listener = listener
+	}
+	return h.listener.Addr().String(), nil
+}
+
+func (h *socketHost) release() {
+	if h.pending != nil {
+		h.pending.Close()
+		h.pending = nil
+	}
+}
+
+func (h *socketHost) accept(active *big.Int) error {
+	if h.listener == nil || h.pending != nil {
+		return errors.New("Listener not ready to accept")
+	}
+	conn, err := h.listener.Accept()
+	if err != nil {
+		return err
+	}
+	h.pending = conn
+	active.SetInt64(h.active.Load())
+	return nil
+}
+
+func (h *socketHost) deadline(seconds *big.Int) error {
+	if h.pending == nil || !seconds.IsInt64() || seconds.Sign() <= 0 || seconds.Int64() > int64((1<<63-1)/time.Second) {
+		return errors.New("Invalid socket deadline")
+	}
+	if err := h.pending.SetDeadline(time.Now().Add(time.Duration(seconds.Int64()) * time.Second)); err != nil {
+		h.release()
+	}
+	return nil
+}
+
+func (h *socketHost) dispatch(limit, steps *big.Int) error {
+	if h.pending == nil {
+		return nil // Setting the deadline failed for this connection.
+	}
+	if !limit.IsInt64() || !steps.IsInt64() || limit.Sign() <= 0 || steps.Sign() <= 0 {
+		return errors.New("Invalid stream limits")
+	}
+	conn := h.pending
+	h.pending = nil
+	h.active.Add(1)
+	go h.run(conn, limit.Int64(), steps.Int64())
+	return nil
+}
+
+func (h *socketHost) run(conn net.Conn, limit, steps int64) {
+	defer h.active.Add(-1)
+	defer conn.Close()
+	out := streamWriter{w: conn, remaining: limit}
+	_ = executeProgram(h.body, io.LimitReader(conn, limit), &out, steps)
 }

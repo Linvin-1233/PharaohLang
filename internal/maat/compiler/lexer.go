@@ -1,4 +1,4 @@
-package maat
+package compiler
 
 import (
 	"fmt"
@@ -45,45 +45,71 @@ const (
 	vDeny
 	vOfferings
 	vRange
+	vCall
+	vServe
+	vBindStream
+	vAcceptStream
+	vDeadline
+	vDispatchStream
+	vReleaseStream
+	vLine
+	vBytes
+	vLiteral
+	vText
+	vSplit
+	vLower
+	vTrim
+	vEqual
+	vDifferent
+	vPrefix
+	vInvalidNumber
+	vStop
+	vSubject
+	vCase
+	vExpect
 )
 
 var spelling = [...]string{
-	vTitle:        "𓆓𓂧𓏏𓐍𓆑𓏏𓋴𓊪𓂋𓏏𓂻𓂋𓅱𓋴𓐍𓏏𓉗𓈖𓏏𓐙𓂝𓏏𓏭𓁦𓁦",
-	vSpeaker:      "𓆓𓂧𓌃𓇋𓈖𓏌𓅱𓀀",
-	vHail:         "𓇋𓈖𓆓𓁷𓎡𓊹𓉻𓎟𓐙𓂝𓏏𓏭𓁦𓁦",
-	vNames:        "𓇋𓅱𓀀𓂋𓐍𓎡𓅱𓇋𓂋𓈖𓎡",
-	vOath:         "𓂜𓈖𓅓𓎛𓀀𓅓𓏏𓐍𓈖𓍝",
-	vLeft:         "𓂜𓐍𓃀𓀀𓂧𓃀𓎛",
-	vRight:        "𓂜𓐍𓃀𓀀𓋴𓍿𓄿𓏏",
-	vFlip:         "𓂜𓋴𓌳𓄿𓀀",
-	vEmit:         "𓂜𓋴𓂋𓅓𓁿𓀀",
-	vOpen:         "𓂜𓋴𓎛𓈎𓂋𓀀",
-	vClose:        "𓂜𓋴𓅓𓂋𓀀",
-	vPure:         "𓇋𓅱𓀀𓃂𓎡𓅱𓇋",
-	vFourfold:     "𓇋𓅱𓀀𓃂𓎡𓅱𓇋𓊗𓏽",
-	vApproach:     "𓊹𓊹𓇍𓂻𓂋𓍝",
-	vFrontHeavy:   "𓇋𓂋𓅱𓂧𓈖𓄣𓈖𓄂𓂋𓄣𓈖𓄖",
-	vRearHeavy:    "𓇋𓂋𓅱𓂧𓈖𓄣𓈖𓄖𓂋𓄣𓈖𓄂",
-	vExchangePair: "𓈙𓃀𓊵𓋴𓈖",
-	vSpeakFront:   "𓆓𓂧𓀀𓎛𓋴𓃀𓊵𓈖𓄂",
-	vSpeakRear:    "𓆓𓂧𓀀𓎛𓋴𓃀𓊵𓈖𓄖",
-	vAddToRear:    "𓂞𓈖𓀀𓈖𓄖𓊵𓈖𓄂",
-	vAgain:        "𓇋𓂋𓈙𓃀𓊵𓅱𓎛𓅓𓌃",
-	vRest:         "𓊵𓊹𓏥𓅓𓋴𓏏𓋴𓈖",
-	vReport:       "𓆓𓂧𓁟𓎛𓋴𓃀𓊵𓈖𓊹𓏥",
+	vTitle:         "𓆓𓂧𓏏𓐍𓆑𓏏𓋴𓊪𓂋𓏏𓂻𓂋𓅱𓋴𓐍𓏏𓉗𓈖𓏏𓐙𓂝𓏏𓏭𓁦𓁦",
+	vSpeaker:       "𓆓𓂧𓌃𓇋𓈖𓏌𓅱𓀀",
+	vHail:          "𓇋𓈖𓆓𓁷𓎡𓊹𓉻𓎟𓐙𓂝𓏏𓏭𓁦𓁦",
+	vNames:         "𓇋𓅱𓀀𓂋𓐍𓎡𓅱𓇋𓂋𓈖𓎡",
+	vOath:          "𓂜𓈖𓅓𓎛𓀀𓅓𓏏𓐍𓈖𓍝",
+	vLeft:          "𓂜𓐍𓃀𓀀𓂧𓃀𓎛",
+	vRight:         "𓂜𓐍𓃀𓀀𓋴𓍿𓄿𓏏",
+	vFlip:          "𓂜𓋴𓌳𓄿𓀀",
+	vEmit:          "𓂜𓋴𓂋𓅓𓁿𓀀",
+	vOpen:          "𓂜𓋴𓎛𓈎𓂋𓀀",
+	vClose:         "𓂜𓋴𓅓𓂋𓀀",
+	vPure:          "𓇋𓅱𓀀𓃂𓎡𓅱𓇋",
+	vFourfold:      "𓇋𓅱𓀀𓃂𓎡𓅱𓇋𓊗𓏽",
+	vApproach:      "𓊹𓊹𓇍𓂻𓂋𓍝",
+	vFrontHeavy:    "𓇋𓂋𓅱𓂧𓈖𓄣𓈖𓄂𓂋𓄣𓈖𓄖",
+	vRearHeavy:     "𓇋𓂋𓅱𓂧𓈖𓄣𓈖𓄖𓂋𓄣𓈖𓄂",
+	vExchangePair:  "𓈙𓃀𓊵𓋴𓈖",
+	vSpeakFront:    "𓆓𓂧𓀀𓎛𓋴𓃀𓊵𓈖𓄂",
+	vSpeakRear:     "𓆓𓂧𓀀𓎛𓋴𓃀𓊵𓈖𓄖",
+	vAddToRear:     "𓂞𓈖𓀀𓈖𓄖𓊵𓈖𓄂",
+	vAgain:         "𓇋𓂋𓈙𓃀𓊵𓅱𓎛𓅓𓌃",
+	vRest:          "𓊵𓊹𓏥𓅓𓋴𓏏𓋴𓈖",
+	vReport:        "𓆓𓂧𓁟𓎛𓋴𓃀𓊵𓈖𓊹𓏥",
+	vStop:          "𓊵𓅓𓉐",
+	vReleaseStream: "𓋴𓐍𓏏𓅓𓉐",
+	vExpect:        "𓍝𓈖𓏛𓁟",
 }
 
 type token struct {
 	kind       verse
-	god, other register
+	god, other Register
 	line       int
 	amount     int64
+	text       string
 }
 
 // Most small programs can be scanned with a stack-local buffer.
 type tokenBuffer [128]token
 
-// Only literal amounts and opening offerings have variable spellings.
+// Fixed verses are recognized before those with variable spellings.
 var vocabulary = buildVocabulary()
 
 func buildVocabulary() map[string]token {
@@ -93,16 +119,25 @@ func buildVocabulary() map[string]token {
 			words[text] = token{kind: verse(k)}
 		}
 	}
-	for a := register(1); a < swaps; a++ {
+	for a := Register(1); a < SwapCounter; a++ {
 		x := names[a]
+		words["𓋴𓆓𓅓𓀀𓅓𓉐"+x] = token{kind: vBindStream, god: a}
+		words["𓏎𓅓𓉐𓈖"+x] = token{kind: vAcceptStream, god: a}
+		words["𓋹𓅓𓉐𓈖"+x] = token{kind: vDeadline, god: a}
+		words["𓋴𓆓𓅓𓀀𓏛𓈖"+x] = token{kind: vLine, god: a}
+		words["𓆓𓂧𓀀𓏛𓈖"+x] = token{kind: vText, god: a}
+		words["𓋴𓈖𓂧𓏛𓈖"+x] = token{kind: vLower, god: a}
+		words["𓋴𓂧𓏛𓈖"+x] = token{kind: vTrim, god: a}
 		words["𓋴𓆓𓅓𓀀𓎛𓋴𓃀𓈖"+x] = token{kind: vListen, god: a}
 		words["𓏞𓁟𓎛𓋴𓃀𓈖"+x] = token{kind: vRecord, god: a}
 		words["𓈖𓎛𓅓𓈖𓀀𓊵𓅓𓂝"+x] = token{kind: vTake, god: a}
 		words["𓆓𓂧𓀀𓎛𓋴𓃀𓊵𓈖"+x] = token{kind: vSpeak, god: a}
 		words["𓅱𓎛𓅓𓀀𓌃𓈖"+x] = token{kind: vRepeat, god: a}
 		words["𓊵𓈖"+x] = token{kind: vEnd, god: a}
-		for b := register(1); b < swaps; b++ {
+		for b := Register(1); b < SwapCounter; b++ {
 			y := names[b]
+			words["𓂞𓅓𓉐𓈖"+x+y] = token{kind: vDispatchStream, god: a, other: b}
+			words["𓋴𓆓𓅓𓀀𓏛𓅓"+x+y] = token{kind: vBytes, god: a, other: b}
 			words["𓂞𓈖𓀀𓈖"+x+"𓊵𓈖"+y] = token{kind: vGift, god: a, other: b}
 			words["𓇋𓂋𓅱𓂧𓈖𓄣𓈖"+x+"𓂋𓄣𓈖"+y] = token{kind: vWeigh, god: a, other: b}
 			words["𓈙𓃀𓈖𓀀𓊵𓈖"+x+"𓎛𓈖𓂝𓊵𓈖"+y] = token{kind: vExchange, god: a, other: b}
@@ -128,7 +163,7 @@ func scanGift(text string, kind verse, line int) (token, bool) {
 	if kind == vOfferings {
 		separator = "𓏐"
 	}
-	for id := register(1); id < swaps; id++ {
+	for id := Register(1); id < SwapCounter; id++ {
 		tail, ok := strings.CutPrefix(text, names[id])
 		if !ok {
 			continue
@@ -201,8 +236,14 @@ func scan(source string, scratch []token) ([]token, error) {
 		if t, ok := vocabulary[text]; ok {
 			t.line = line
 			tokens = append(tokens, t)
+		} else if name, ok := strings.CutPrefix(text, "𓆓𓂧𓌃𓈖"); ok && ValidName(name) {
+			tokens = append(tokens, token{kind: vCall, line: line, text: name})
+		} else if name, ok := strings.CutPrefix(text, "𓍝𓈖𓌃𓈖"); ok && ValidName(name) {
+			tokens = append(tokens, token{kind: vSubject, line: line, text: name})
 		} else if gifts, valid := scanGifts(tokens, text, line); valid {
 			tokens = gifts
+		} else if t, ok := scanLiteral(text, line); ok {
+			tokens = append(tokens, t)
 		} else {
 			for offset, r := range text {
 				if !isSign(r) {
