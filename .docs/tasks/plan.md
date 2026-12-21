@@ -25,3 +25,7 @@ CI precedes releases; release asset names precede installation examples. No para
 - After CI: existing tests, vet, build and the example smoke test pass locally.
 - After releases: workflow validation and six-target build/package validation pass.
 - At completion: docs agree with asset names and commands; any GitHub-hosted verification still pending is explicit.
+
+## Approved installer extension
+
+Add offline Go integration tests first, then user-local Shell and PowerShell installers. Add the scripts to release assets/checksums and update installation instructions. Require explicit version selection, fixed HTTPS download locations, fail-closed archive/checksum validation and idempotent user PATH setup. Tests isolate HOME/LOCALAPPDATA and never write the developer's persistent Windows PATH. After local checks and hosted CI pass, continue the authorized `v0.1.0-alpha.1` release and verify actual downloads. MSI and package-manager integrations remain out of scope.

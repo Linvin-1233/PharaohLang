@@ -6,7 +6,7 @@
 
 Each matrix job checks formatting, runs `go vet ./...` and `go test ./...`, builds the standalone CLI and smoke-tests compilation and interpretation against the basic shared example. The output comparison is byte-for-byte, including the absence of a trailing newline. A formatting failure reports files to fix rather than rewriting them.
 
-The repository's `.gitattributes` pins Go source files to LF even when Windows Git enables `core.autocrlf`. This prevents checkout-only line-ending changes from failing `gofmt`; the same formatting gate remains enforced on every OS.
+The repository's `.gitattributes` pins Go source files and installer scripts to LF even when Windows Git enables `core.autocrlf`. This prevents checkout-only line-ending changes from failing `gofmt` or POSIX scripts; the same formatting gate remains enforced on every OS. Offline installer integration tests run through `go test ./...`, using temporary homes and fixture downloads. Windows tests substitute the user-environment persistence boundary rather than changing the developer's registry.
 
 The matrix uses stable Go on `ubuntu-latest`, `windows-latest` and `macos-latest`, plus Go `1.22.x` on Linux. `GOTOOLCHAIN=local` prevents automatic toolchain upgrades from hiding minimum-version incompatibility. Both CI binaries and release binaries use `CGO_ENABLED=0`.
 
@@ -37,10 +37,12 @@ In **Settings > Branches** or a branch ruleset, enable required status checks an
    maat_v0.1.0_darwin_arm64.tar.gz
    maat_v0.1.0_windows_amd64.zip
    maat_v0.1.0_windows_arm64.zip
+   install.sh
+   install.ps1
    checksums.txt
    ```
 
-The version comes from the tag, not a second version constant. Each archive contains only `maat` or `maat.exe` at its root; Unix archives explicitly store executable permissions. The publisher verifies the exact six-archive set and archive entries, computes binary-mode SHA-256 checksums (`hash *filename`), creates a draft, uploads all assets and only then publishes it. Prerelease tags are marked as prereleases and are not marked Latest. Stable releases use GitHub's automatic Latest selection.
+The version comes from the tag, not a second version constant. Each archive contains only `maat` or `maat.exe` at its root; Unix archives explicitly store executable permissions. The linux/amd64 build also uploads the two installer scripts. The publisher verifies the exact six-archive/two-script set and archive entries, computes binary-mode SHA-256 checksums (`hash *filename`) for all eight assets, creates a draft, uploads all nine files and only then publishes it. Prerelease tags are marked as prereleases and are not marked Latest. Stable releases use GitHub's automatic Latest selection.
 
 GitHub generates initial release notes; review and edit them to describe user-facing changes. Workflows use the built-in `GITHUB_TOKEN`, with `contents: write` restricted to the publishing job. No personal access token or custom secret is needed. Organization policies must allow the publishing job's requested permission. Official Actions are pinned to release commit hashes; update those hashes alongside their version comments when maintaining the workflows.
 
@@ -57,7 +59,7 @@ GitHub generates initial release notes; review and edit them to describe user-fa
 Local verification should include:
 
 ```sh
-gofmt -l cmd internal
+gofmt -l cmd internal scripts
 go vet ./...
 go test ./...
 go build -trimpath -o dist/ ./cmd/maat

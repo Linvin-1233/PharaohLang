@@ -2,9 +2,45 @@
 
 The `maat` executable contains both the compiler and interpreter. `maat --check <file.maat>` validates a program; `maat <file.maat>` validates and executes it. Prebuilt executables need neither Go nor a C compiler.
 
+## Command-line installation
+
+The installers detect the OS/CPU, download the selected version, verify its archive against `checksums.txt`, and install for the current user without administrator privileges. They do not install for other users. Always select an explicit published tag, including the `v` prefix; prereleases work without a Latest release.
+
+### Linux and macOS
+
+With `curl`, `tar` and either `sha256sum` or `shasum` available:
+
+```sh
+version=v0.1.0-alpha.1
+curl --proto '=https' --proto-redir '=https' -fL -o install.sh "https://github.com/Linvin-1233/PharaohLang/releases/download/$version/install.sh"
+# Review install.sh before running it.
+sh ./install.sh "$version"
+```
+
+This installs `$HOME/.local/bin/maat`. Bash users get an idempotent PATH entry in `.bashrc` and the existing login startup file (`.bash_profile`, `.bash_login`, or `.profile`). Zsh uses `${ZDOTDIR:-$HOME}/.zshrc`; POSIX shells use `.profile`. Existing startup content is preserved. Open a new terminal afterward, or run `export PATH="$HOME/.local/bin:$PATH"` in the current terminal.
+
+Use `sh ./install.sh "$version" --no-path` to leave startup files untouched. This is also the option for unsupported shells such as Fish; configure their PATH manually.
+
+### Windows
+
+In Windows PowerShell 5.1 or later:
+
+```powershell
+$version = 'v0.1.0-alpha.1'
+Invoke-WebRequest -UseBasicParsing "https://github.com/Linvin-1233/PharaohLang/releases/download/$version/install.ps1" -OutFile install.ps1
+# Review install.ps1 before running it.
+& .\install.ps1 -Version $version
+```
+
+This installs `%LOCALAPPDATA%\Programs\maat\bin\maat.exe`, adds that directory to the current user's PATH once, and updates the current PowerShell session. Open a new terminal if an existing terminal does not see the change. Use `-NoPath` to leave PATH unchanged. ARM64 Windows is detected even from an emulated x64 process.
+
+The scripts are unsigned. Follow your execution policy and organization rules; do not globally disable execution-policy or OS security checks. If script execution is blocked, use the manual ZIP installation below. Downloading and reviewing scripts is intentional: the recommended commands do not pipe remote code into `sh` or `Invoke-Expression`. The scripts themselves must be trusted; the same release's manifest includes their checksums, but these are not publisher signatures.
+
+To upgrade or roll back, download the installer from the desired tag and rerun it with that tag. Stop running Ma'at processes before replacing an executable on Windows. Failed archive verification leaves the existing executable and PATH configuration unchanged. See [uninstallation](#verify-upgrade-and-uninstall) for removal.
+
 ## Choose a download
 
-Open [GitHub Releases](https://github.com/Linvin-1233/PharaohLang/releases) and choose a published version. Download its archive and `checksums.txt` from the same release. Tags produce these assets:
+For manual installation, open [GitHub Releases](https://github.com/Linvin-1233/PharaohLang/releases) and choose a published version. Download its archive and `checksums.txt` from the same release. Tags produce these archives, plus `install.sh`, `install.ps1` and `checksums.txt`:
 
 | System | CPU | Archive |
 |--------|-----|---------|
@@ -24,7 +60,7 @@ On Unix, `uname -m` normally reports `x86_64` for amd64 and `arm64` or `aarch64`
 Download from the release page, or use these commands. Change `archive` for your OS and CPU using the table above.
 
 ```sh
-version=v0.1.0
+version=v0.1.0-alpha.1
 archive="maat_${version}_linux_amd64.tar.gz"
 base="https://github.com/Linvin-1233/PharaohLang/releases/download/$version"
 curl -fLO "$base/$archive"
@@ -60,7 +96,7 @@ macOS binaries are not signed or notarized. Local security policy may require ap
 Download the matching ZIP and checksum manifest from the release page, or run the following. Choose `windows_arm64` instead if appropriate.
 
 ```powershell
-$version = 'v0.1.0'
+$version = 'v0.1.0-alpha.1'
 $archive = "maat_${version}_windows_amd64.zip"
 $base = "https://github.com/Linvin-1233/PharaohLang/releases/download/$version"
 Invoke-WebRequest "$base/$archive" -OutFile $archive
@@ -114,6 +150,8 @@ The first command succeeds silently; the second prints `𓏺` without a trailing
 To upgrade, stop running Ma'at processes, download and verify the new release, and replace the executable in the same directory. To roll back, reinstall a previous release. For source installations, check out the desired tag in a clean checkout and run `go install ./cmd/maat` again.
 
 To uninstall, remove only the installed `maat` or `maat.exe` file. For example, on Unix use `rm "$HOME/.local/bin/maat"` for the user-local installation; on Windows use `Remove-Item -LiteralPath (Join-Path $env:LOCALAPPDATA 'Programs\maat\bin\maat.exe')`. If you added a dedicated Ma'at PATH entry, remove that entry from your shell startup file or Windows user environment settings. Do not remove shared PATH directories such as `~/.local/bin`, `/usr/local/bin`, or Go's binary directory.
+
+For script installations, the Unix PATH line is marked `# Ma'at user-local command`. Keep the `~/.local/bin` PATH entry if other tools use it. Windows users can remove the dedicated `%LOCALAPPDATA%\Programs\maat\bin` entry through their user environment settings. There is no MSI registration or automatic uninstaller.
 
 ## Development downloads
 

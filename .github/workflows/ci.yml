@@ -40,7 +40,7 @@ jobs:
           cache-dependency-path: go.mod
       - name: Check formatting
         run: |
-          unformatted="$(gofmt -l cmd internal)"
+          unformatted="$(gofmt -l cmd internal scripts)"
           if [[ -n "$unformatted" ]]; then
             printf 'Run gofmt on:\n%s\n' "$unformatted"
             exit 1

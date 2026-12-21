@@ -11,6 +11,7 @@ First public alpha release of Ma'at (PharaohLang). This is an experimental prere
 - Downloadable binaries for Windows, Linux and macOS on amd64 and arm64, with SHA-256 checksums. Prebuilt binaries need no Go or C compiler.
 - Automated formatting, vet, tests, builds and smoke checks, with tag-triggered release publishing.
 - Documentation for PATH installation, source installation, upgrades and removal.
+- User-local Shell and PowerShell installers with automatic OS/CPU selection, archive verification and idempotent PATH setup; no Go, MSI or administrator privileges needed.
 
 ### Limitations
 

@@ -76,6 +76,9 @@ jobs:
           else
             tar --mode=755 -czf "dist/$archive.tar.gz" -C stage "$executable"
           fi
+      - name: Include command-line installers
+        if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
+        run: cp scripts/install.sh scripts/install.ps1 dist/
       - name: Upload release archive
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -106,7 +109,7 @@ jobs:
           VERSION: ${{ github.ref_name }}
         run: |
           files=(*)
-          test "${#files[@]}" -eq 6
+          test "${#files[@]}" -eq 8
           assets=()
           for os in linux darwin windows; do
             for arch in amd64 arm64; do
@@ -125,6 +128,9 @@ jobs:
               assets+=("$archive")
             done
           done
+          test -s install.sh
+          test -s install.ps1
+          assets+=(install.sh install.ps1)
           sha256sum --binary "${assets[@]}" > checksums.txt
           sha256sum --check checksums.txt
       - name: Upload draft and publish
@@ -140,5 +146,5 @@ jobs:
             options+=(--prerelease --latest=false)
           fi
           gh release create "$VERSION" --verify-tag --draft --title "$VERSION" \
-            --generate-notes "${options[@]}" ./*.tar.gz ./*.zip checksums.txt
+            --generate-notes "${options[@]}" ./*.tar.gz ./*.zip install.sh install.ps1 checksums.txt
           gh release edit "$VERSION" --draft=false

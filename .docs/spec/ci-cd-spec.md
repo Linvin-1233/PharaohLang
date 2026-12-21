@@ -19,7 +19,7 @@ The existing `cmd/maat` command includes both compilation checks and interpretat
 ## Build and verification commands
 
 ```sh
-gofmt -l cmd internal
+gofmt -l cmd internal scripts
 go vet ./...
 go test ./...
 go build -o dist/ ./cmd/maat
@@ -57,6 +57,17 @@ The formatting gate fails if `gofmt -l` reports any files. On Windows, use `./di
 - Also document `go install ./cmd/maat` from a cloned checkout and how to add `GOBIN` or the default Go binary directory to PATH.
 - Explain upgrade and uninstall steps. Do not claim `go install github.com/Linvin-1233/PharaohLang/cmd/maat@latest` works with the current module path.
 
+### Approved command-line installer extension
+
+- Publish `scripts/install.sh` and `scripts/install.ps1` as release assets, alongside the six archives, and include both scripts in the checksum manifest.
+- Require an explicit version tag, including prerelease tags; do not rely on GitHub's Latest endpoint, which excludes prereleases.
+- Detect the native OS/CPU, download only from the fixed repository's HTTPS release URLs, and verify the exact archive checksum before changing the installation.
+- Install only the executable into `$HOME/.local/bin` or `%LOCALAPPDATA%\Programs\maat\bin`, without Go, administrator privileges or machine-wide settings.
+- Configure the current user's Bash/Zsh/POSIX shell startup files or Windows user PATH idempotently. Offer `--no-path` / `-NoPath` for manual configuration and isolated tests.
+- Do not evaluate downloaded text or arbitrary archive paths. Refuse missing/duplicate checksum entries, unexpected archive entries, unsupported platforms and invalid versions. A failed verification must preserve an existing installation.
+- Document download-and-review commands rather than piping remote scripts into a shell. Explain that unsigned scripts must follow the user's execution policy and that checksums are not publisher signatures.
+- Exercise installers with offline fixtures and isolated homes on hosted CI. Keep application dependencies and compiler/CLI behavior unchanged.
+
 ## Style and boundaries
 
 Use descriptive workflow step names and explicit commands, for example:
@@ -69,7 +80,7 @@ Use descriptive workflow step names and explicit commands, for example:
 - Always preserve the existing compiler/interpreter separation and tests.
 - Ask first before adding dependencies, changing the Go module path or modifying CLI behavior.
 - Never commit credentials, generated binaries or archives; never publish a release or push a tag as part of local implementation without authorization.
-- Do not add package-manager integrations, installer scripts, or machine-wide configuration changes in this iteration.
+- Do not add MSI installers, package-manager integrations or machine-wide configuration changes. User-local command-line installers are explicitly approved for this Alpha.
 
 ## Acceptance and verification
 

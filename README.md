@@ -4,7 +4,7 @@ Ma'at is a programming language written in Egyptian hieroglyphs. Each line is a 
 
 ## Quick start
 
-Download a standalone executable from [Releases](https://github.com/Linvin-1233/PharaohLang/releases) and follow the [installation guide](.docs/installation.md) to use `maat` from any directory. Prebuilt releases need no Go installation.
+Use the [command-line installer](.docs/installation.md#command-line-installation) or download a standalone executable from [Releases](https://github.com/Linvin-1233/PharaohLang/releases) to use `maat` from any directory. Prebuilt releases need no Go installation.
 
 Build the [compiler and interpreter](.docs/language.md#compiler-and-runtime) with Go 1.22 or later. They use only the Go standard library.
 

@@ -32,3 +32,12 @@
 
 - [ ] Commit and push the changes; verify hosted CI and require **CI passed** in branch protection.
 - [ ] Approve and push a prerelease tag; verify the published assets and installation on the target systems.
+
+## 5. Approved command-line installers
+
+- [ ] Add offline Go integration tests for successful install/reinstall, PATH idempotency, invalid input, bad checksums, unexpected archive entries and download failures.
+- [ ] Implement user-local `scripts/install.sh` and `scripts/install.ps1`, with automatic OS/CPU selection and opt-out PATH updates.
+- [ ] Include both scripts in release assets/checksums and update the installation/changelog documentation.
+- [ ] Verify locally and on hosted CI; resume the authorized Alpha publication only after checks pass.
+- Verify: `go test ./scripts`, `go test ./...`, `go vet ./...`, actionlint, then an actual Alpha release download/install check in temporary directories.
+- Dependencies: tasks 1–4. Scope: installer scripts, tests, release packaging and documentation only.
