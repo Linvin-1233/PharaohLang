@@ -1,0 +1,2 @@
+# Keep Go checkouts compatible with gofmt, including Windows autocrlf settings.
+*.go text eol=lf

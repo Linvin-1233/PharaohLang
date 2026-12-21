@@ -6,6 +6,8 @@
 
 Each matrix job checks formatting, runs `go vet ./...` and `go test ./...`, builds the standalone CLI and smoke-tests compilation and interpretation against the basic shared example. The output comparison is byte-for-byte, including the absence of a trailing newline. A formatting failure reports files to fix rather than rewriting them.
 
+The repository's `.gitattributes` pins Go source files to LF even when Windows Git enables `core.autocrlf`. This prevents checkout-only line-ending changes from failing `gofmt`; the same formatting gate remains enforced on every OS.
+
 The matrix uses stable Go on `ubuntu-latest`, `windows-latest` and `macos-latest`, plus Go `1.22.x` on Linux. `GOTOOLCHAIN=local` prevents automatic toolchain upgrades from hiding minimum-version incompatibility. Both CI binaries and release binaries use `CGO_ENABLED=0`.
 
 Stable jobs upload native executable artifacts for seven days. The artifact name identifies the runner's actual OS/CPU and source commit; hosted runner architectures may change over time. Release archives cover all six supported targets regardless of native runner architecture. Cross-compilation alone is not a runtime test on every target CPU.
@@ -73,6 +75,7 @@ Implementation validation on Windows/amd64:
 - Invalid tags, unformatted Go code, failed/cancelled/skipped CI results, missing/extra archives, wrong archive entries and corrupt ZIP/gzip data were rejected. A tag-validation condition mutation was detected. The corrupt-gzip check specifically guards against hiding a failed `tar` command inside a successful `test` command substitution.
 - Publishing commands were checked with a local `gh` stub: drafts precede publication, prerelease flags are set, and upload failure prevents publication. No real release was created.
 - Source installation into an isolated `GOBIN` worked. The PowerShell checksum/extraction instructions worked against a generated archive and rejected a wrong checksum, without changing persistent PATH settings.
+- The first hosted Windows run exposed automatic CRLF checkout conversion. A fresh clone with `core.autocrlf=true` reproduced 21 formatting failures; the LF attribute fixes the checkout while still rejecting an intentionally unformatted Go fixture.
 
 Local limits: builds were cross-compiled on Windows, not executed on all target CPUs. Git Bash lacked Info-ZIP's `zip`, so the local packaging check used a Python standard-library ZIP adapter; the Ubuntu `zip` invocation still needs a hosted run. The real GitHub upload/API flow was not exercised.
 
