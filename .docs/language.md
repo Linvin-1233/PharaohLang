@@ -201,7 +201,7 @@ Two things to watch for:
 
 ## Computational power
 
-Ma'at is Turing complete. Any [counter machine](https://en.wikipedia.org/wiki/Counter_machine) can be written as a poem verse by verse, and machines with two counters are already universal.
+Ma'at is Turing complete. Any [counter machine](https://en.wikipedia.org/wiki/Counter_machine) can be written as a poem verse by verse, and machines with two counters are already universal. The [counter machine test](../internal/maat/counter_test.go) compares translated poems with a direct simulator.
 
 Let a name stand for each state, and let the silence of `X X'` hold counter *x*. The opening speaks `X n X'` for every counter and then the first state. Each instruction uses its own names `U`, `D` and `E`.
 
@@ -230,3 +230,20 @@ A poem is checked completely before the first breath. Positions are `line:column
 - A name that one answer wants to be both heard and absent
 
 Validation does not determine whether a poem ends.
+
+## Compiler and runtime
+
+The [CLI](../cmd/maat/main.go) asks the [loader](../internal/maat/loader.go) to
+check the file name and read the source. The [lexer](../internal/maat/compiler/lexer.go)
+recognizes the signs and words of each verse, and the
+[parser](../internal/maat/compiler/parser.go) builds a [syntax tree](../internal/maat/compiler/ast.go).
+The [compiler](../internal/maat/compiler/compiler.go) validates the names in
+that tree. `--check` stops here.
+
+The [interpreter](../internal/maat/interpreter.go) recites the validated poem.
+Its [schedule](../internal/maat/schedule.go) jumps straight to the next breath
+with a promise due and removes broken promises as soon as an absent name is
+spoken. For each phrase it [remembers](../internal/maat/phrase.go) only the
+latest hearing of each prefix, so the recitation needs no history of past
+breaths. Times and silences are arbitrary-precision integers. Each completed
+line is written before the interpreter waits for input.

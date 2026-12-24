@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+Ma'at is now a language of names, breaths and silences. Programs written for
+earlier versions are incompatible with the [redesigned language](language.md).
+The bit tape, registers, file calls, text and TCP streams, and language test
+suites have been removed. [v0.1.0-alpha.1] is the last release with those features.
+
 ## [v0.1.0-alpha.1] - 2026-12-21
 
 First public alpha release of Ma'at (PharaohLang). This is an experimental prerelease; language syntax and CLI behavior may change before a stable release.
