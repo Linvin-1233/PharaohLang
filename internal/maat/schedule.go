@@ -8,7 +8,7 @@ import (
 )
 
 type promise struct {
-	due, made *big.Int // made is nil for a chord of the opening
+	due, made *big.Int
 	order     int
 	action    compiler.Action
 	absent    []compiler.Name
@@ -24,9 +24,6 @@ func (h promiseHeap) Less(i, j int) bool {
 	a, b := h[i], h[j]
 	if cmp := a.due.Cmp(b.due); cmp != 0 {
 		return cmp < 0
-	}
-	if a.made == nil || b.made == nil {
-		return a.made == nil && b.made != nil
 	}
 	if cmp := a.made.Cmp(b.made); cmp != 0 {
 		return cmp < 0

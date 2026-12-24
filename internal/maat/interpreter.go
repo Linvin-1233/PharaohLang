@@ -19,15 +19,12 @@ type rule struct {
 
 func Interpret(program Program, input io.Reader, output io.Writer) error {
 	pending := schedule{waiting: make(map[string]map[*promise]struct{})}
-	time := new(big.Int)
-	for i, chord := range program.Opening {
-		if i > 0 {
-			time = new(big.Int).Add(time, nextBreath)
-			if chord.Silence != nil {
-				time.Add(time, chord.Silence)
-			}
-		}
-		pending.add(&promise{due: time, action: compiler.Action{Kind: compiler.Speak, Names: chord.Names}})
+	var openingDue *big.Int
+	nextOpening := 0
+	if len(program.Opening) != 0 {
+		openingDue = new(big.Int)
+		nextOpening = 1
+		pending.add(&promise{due: openingDue, made: openingDue, action: compiler.Action{Kind: compiler.Speak, Names: program.Opening[0].Names}})
 	}
 
 	var rules []rule
@@ -46,13 +43,30 @@ func Interpret(program Program, input io.Reader, output io.Writer) error {
 			rules = append(rules, rule{answer, stanza.Likeness.Numeral, likeness, written})
 		}
 	}
-	listener := listener{reader: bufio.NewReader(input)}
+	words := bufio.NewScanner(input)
+	words.Split(bufio.ScanWords)
+	// Grow the buffer as a word needs, without a practical limit on a word or the whitespace before it.
+	words.Buffer(make([]byte, 4096), int(^uint(0)>>1))
+	listener := listener{scanner: words}
 	names := make(map[string]bool)
 	for pending.queue.Len() != 0 {
 		now := pending.queue[0].due
 		clear(names)
 		if err := deliver(&pending, now, names, output); err != nil {
 			return err
+		}
+		if openingDue != nil && openingDue.Cmp(now) == 0 {
+			openingDue = nil
+			if nextOpening < len(program.Opening) {
+				chord := program.Opening[nextOpening]
+				nextOpening++
+				due := new(big.Int).Add(now, nextBreath)
+				if chord.Silence != nil {
+					due.Add(due, chord.Silence)
+				}
+				openingDue = due
+				pending.add(&promise{due: due, made: now, action: compiler.Action{Kind: compiler.Speak, Names: chord.Names}})
+			}
 		}
 		if len(names) == 0 {
 			continue
@@ -144,22 +158,17 @@ func (r rule) promise(now *big.Int, order int, names map[string]bool, input *lis
 }
 
 type listener struct {
-	reader *bufio.Reader
-	eof    bool
+	scanner *bufio.Scanner
 }
 
 func (l *listener) hear() (*big.Int, error) {
-	if l.eof {
+	if !l.scanner.Scan() {
+		if err := l.scanner.Err(); err != nil {
+			return nil, fmt.Errorf("cannot hear a number: %w", err)
+		}
 		return nil, nil
 	}
-	var word string
-	if _, err := fmt.Fscan(l.reader, &word); err != nil {
-		if err == io.EOF {
-			l.eof = true
-			return nil, nil
-		}
-		return nil, fmt.Errorf("cannot hear a number: %w", err)
-	}
+	word := l.scanner.Text()
 	if strings.IndexFunc(word, func(r rune) bool { return r < '0' || r > '9' }) < 0 {
 		n, _ := new(big.Int).SetString(word, 10)
 		return n, nil
