@@ -20,8 +20,8 @@ type Name struct {
 
 // Program is the validated syntax tree. Recitation treats it as immutable.
 type Program struct {
-	Opening []Chord
-	Stanzas []Stanza
+	Recitation []Chord
+	Stanzas    []Stanza
 }
 
 type Chord struct {
@@ -30,34 +30,34 @@ type Chord struct {
 }
 
 type Stanza struct {
-	Likeness Likeness
-	Answers  []Answer
+	Heart    Heart
+	Feathers []Feather
 }
 
-// A likeness without a numeral or phrase hears a number from the listener.
-type Likeness struct {
+// A heart without a numeral or phrase hears a number from the listener.
+type Heart struct {
 	Numeral *big.Int
 	Phrase  []Name
 	Pos     Position
 }
 
-type Answer struct {
-	Call, Absent []Name
-	Action       Action
+type Feather struct {
+	Call, Denied []Name
+	Answer       Answer
 	Pos          Position
 }
 
-type ActionKind int
+type AnswerKind int
 
 const (
-	Speak ActionKind = iota
+	Speak AnswerKind = iota
 	WriteSilence
 	WritePhrase
 	WriteSigns
 )
 
-type Action struct {
-	Kind  ActionKind
+type Answer struct {
+	Kind  AnswerKind
 	Names []Name // a chord to speak or a phrase to measure
 	Signs string
 }

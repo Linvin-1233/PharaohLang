@@ -15,15 +15,15 @@ func Compile(source string) (*Program, error) {
 
 func validate(program *Program) error {
 	spoken := make(map[string]bool)
-	for _, chord := range program.Opening {
+	for _, chord := range program.Recitation {
 		for _, name := range chord.Names {
 			spoken[name.Text] = true
 		}
 	}
 	for _, stanza := range program.Stanzas {
-		for _, answer := range stanza.Answers {
-			if answer.Action.Kind == Speak {
-				for _, name := range answer.Action.Names {
+		for _, feather := range stanza.Feathers {
+			if feather.Answer.Kind == Speak {
+				for _, name := range feather.Answer.Names {
 					spoken[name.Text] = true
 				}
 			}
@@ -38,23 +38,23 @@ func validate(program *Program) error {
 		return nil
 	}
 	for _, stanza := range program.Stanzas {
-		if err := checkSpoken(stanza.Likeness.Phrase); err != nil {
+		if err := checkSpoken(stanza.Heart.Phrase); err != nil {
 			return err
 		}
-		for _, answer := range stanza.Answers {
-			for _, absent := range answer.Absent {
-				if slices.ContainsFunc(answer.Call, func(name Name) bool { return name.Text == absent.Text }) {
-					return absent.Pos.Errorf("𓍹%s𓍺 cannot be both heard and absent in one answer", absent.Text)
+		for _, feather := range stanza.Feathers {
+			for _, denied := range feather.Denied {
+				if slices.ContainsFunc(feather.Call, func(name Name) bool { return name.Text == denied.Text }) {
+					return denied.Pos.Errorf("one feather cannot both listen for and deny 𓍹%s𓍺", denied.Text)
 				}
 			}
-			if err := checkSpoken(answer.Call); err != nil {
+			if err := checkSpoken(feather.Call); err != nil {
 				return err
 			}
-			if err := checkSpoken(answer.Absent); err != nil {
+			if err := checkSpoken(feather.Denied); err != nil {
 				return err
 			}
-			if answer.Action.Kind == WritePhrase {
-				if err := checkSpoken(answer.Action.Names); err != nil {
+			if feather.Answer.Kind == WritePhrase {
+				if err := checkSpoken(feather.Answer.Names); err != nil {
 					return err
 				}
 			}

@@ -2,7 +2,7 @@
 
 [中文逐行翻译](#圣书体逐行中译)
 
-A heron 𓅣 and an ibis 𓅞 each call in a rhythm of their own. Both poems listen for the breaths in which the rhythms fall together.
+A heron 𓅣 and an ibis 𓅞 each call in a rhythm of their own. Both poems listen for the breaths in which the rhythms fall together. The heron is the *benu*, the phoenix whose purity the speaker claims in [spell 125](https://www.ucl.ac.uk/museums-static/digitalegypt/literature/religious/bd125a.html). The ibis is the bird of Thoth.
 
 | File | What it does |
 | --- | --- |
@@ -22,7 +22,7 @@ The first poem prints 𓏺, 𓏻, 𓅣, 𓏽, 𓅞 and so on, one per line, with
 
 ## How the poems work
 
-In 𓅣𓅞.maat the heron rests for two breaths between calls and the ibis for four. The sun rises in every breath. Four answers cover what can be heard at a sunrise: both birds, one of them, or neither. When neither calls, Thoth writes the silence since dawn, which is the number of the sunrise.
+In 𓅣𓅞.maat the heron rests for two breaths between calls and the ibis for four. The sun rises in every breath. Four feathers cover what can be heard at a sunrise: both birds, one of them, or neither. When neither calls, Thoth writes the silence since dawn, which is the number of the sunrise.
 
 In 𓊡.maat the silence of ripple and fish is one less than the first number, and the silence of reed and frog is one less than the second. A bird that keeps such a silence calls every 6 or every 8 breaths. Both leave on the same wind. When they meet, Thoth writes the silence since the frog and night quiets them.
 
@@ -32,98 +32,104 @@ Both numbers must be at least 1. A bird with a pause of zero never takes wing, a
 
 ## 圣书体逐行中译
 
-译文按 [Ma'at 语言规范](../../../.docs/language.md)解读。圆圈里的是名字，两个名字之间的沉默就是数。
+译文按 [Ma'at 语言规范](../../../.docs/language.md)解读。王名圈里的是名字，两个名字之间的沉默就是数。“心”是已经听过的沉默，“羽毛”是必须与它一样长的沉默。
 
 ### 鹭与鹮数日出
 
-**第 1 行**　𓄂𓏏𓂝𓅓𓍹𓇼𓍺𓍹𓅣𓍺𓎛𓈖𓂝𓍹𓅞𓍺𓍹𓇳𓍺<br>
-开篇：黎明，鹭与鹮同鸣，日。
+**第 1 行**　𓆓𓂧𓏏𓐍𓆑𓏏𓋴𓊪𓂋𓏏𓂻𓂋𓅱𓋴𓐍𓏏𓉗𓈖𓏏𓐙𓂝𓏏𓏭𓁦𓁦<br>
+抵达双重真理之殿时，应当诵读这些话。
 
-**第 3 行**　𓏇𓇋𓎼𓂋𓀁𓈖𓎈<br>
-如三十息的沉默，
+**第 2 行**　𓆓𓂧𓌃𓇋𓈖𓍹𓇼𓍺𓍹𓅣𓍺𓎛𓈖𓂝𓍹𓅞𓍺𓍹𓇳𓍺<br>
+诵念：黎明，鹭与鹮同鸣，日。
 
-**第 4 行**　𓎼𓂋𓀁𓈖𓍹𓇼𓍺𓍹𓇰𓍺<br>
-便是黎明与夜之间的沉默。
+**第 4 行**　𓄣𓎼𓂋𓀁𓈖𓎈<br>
+心：三十息的沉默。
 
-**第 6 行**　𓏇𓇋𓎼𓂋𓀁𓈖𓏻<br>
-如两息的沉默，
+**第 5 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓇼𓍺𓍹𓇰𓍺<br>
+羽毛：黎明与夜之间的沉默。
 
-**第 7 行**　𓎼𓂋𓀁𓈖𓍹𓅣𓍺𓂜𓈖𓍹𓇰𓍺𓍹𓅣𓍺<br>
-便是鹭与鹭之间的沉默，直到夜降临。鹭每三息鸣一声。
+**第 7 行**　𓄣𓎼𓂋𓀁𓈖𓏻<br>
+心：两息的沉默。
 
-**第 9 行**　𓏇𓇋𓎼𓂋𓀁𓈖𓏽<br>
-如四息的沉默，
+**第 8 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓅣𓍺𓂜𓆓𓂧𓀀𓍹𓇰𓍺𓍹𓅣𓍺<br>
+羽毛：鹭与鹭之间的沉默，我未曾说“夜”。鹭每三息鸣一声，直到夜降临。
 
-**第 10 行**　𓎼𓂋𓀁𓈖𓍹𓅞𓍺𓂜𓈖𓍹𓇰𓍺𓍹𓅞𓍺<br>
-便是鹮与鹮之间的沉默，直到夜降临。鹮每五息鸣一声。
+**第 10 行**　𓄣𓎼𓂋𓀁𓈖𓏽<br>
+心：四息的沉默。
 
-**第 12 行**　𓏇𓇋𓎼𓂋𓀁𓈖𓄤<br>
-如圆满的沉默，
+**第 11 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓅞𓍺𓂜𓆓𓂧𓀀𓍹𓇰𓍺𓍹𓅞𓍺<br>
+羽毛：鹮与鹮之间的沉默，我未曾说“夜”。鹮每五息鸣一声，直到夜降临。
 
-**第 13 行**　𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓂜𓈖𓍹𓇰𓍺𓍹𓇳𓍺<br>
-日之后又是日，直到夜降临。
+**第 13 行**　𓄣𓎼𓂋𓀁𓈖𓄤<br>
+心：圆满的沉默。
 
-**第 14 行**　𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓎛𓈖𓂝𓍹𓅣𓍺𓎛𓈖𓂝𓍹𓅞𓍺𓏞𓁟𓂋𓆓𓂧𓅣𓅞<br>
-日出时鹭与鹮同鸣，托特写下：𓅣𓅞。
+**第 14 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓂜𓆓𓂧𓀀𓍹𓇰𓍺𓍹𓇳𓍺<br>
+羽毛：日与日之间的沉默，我未曾说“夜”。每一息都有日出，直到夜降临。
 
-**第 15 行**　𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓎛𓈖𓂝𓍹𓅣𓍺𓂜𓈖𓍹𓅞𓍺𓏞𓁟𓂋𓆓𓂧𓅣<br>
-日出时鹭鸣而鹮不鸣，托特写下：𓅣。
+**第 15 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓎛𓈖𓂝𓍹𓅣𓍺𓎛𓈖𓂝𓍹𓅞𓍺𓏞𓁟𓂋𓆓𓂧𓅣𓅞<br>
+羽毛：日出时鹭与鹮同鸣，托特写下：𓅣𓅞。
 
-**第 16 行**　𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓎛𓈖𓂝𓍹𓅞𓍺𓂜𓈖𓍹𓅣𓍺𓏞𓁟𓂋𓆓𓂧𓅞<br>
-日出时鹮鸣而鹭不鸣，托特写下：𓅞。
+**第 16 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓎛𓈖𓂝𓍹𓅣𓍺𓂜𓆓𓂧𓀀𓍹𓅞𓍺𓏞𓁟𓂋𓆓𓂧𓅣<br>
+羽毛：日出时鹭鸣，我未曾说“鹮”，托特写下：𓅣。
 
-**第 17 行**　𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓂜𓈖𓍹𓅣𓍺𓂜𓈖𓍹𓅞𓍺𓏞𓁟𓎼𓂋𓀁𓈖𓍹𓇼𓍺𓍹𓇳𓍺<br>
-日出时鹭与鹮都不鸣，托特记下黎明与日之间的沉默，也就是第几次日出。
+**第 17 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓎛𓈖𓂝𓍹𓅞𓍺𓂜𓆓𓂧𓀀𓍹𓅣𓍺𓏞𓁟𓂋𓆓𓂧𓅞<br>
+羽毛：日出时鹮鸣，我未曾说“鹭”，托特写下：𓅞。
 
-**第 19 行**　𓇋𓅱𓆑𓊪𓅱<br>
-至此而终。
+**第 18 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓂜𓆓𓂧𓀀𓍹𓅣𓍺𓂜𓆓𓂧𓀀𓍹𓅞𓍺𓏞𓁟𓎼𓂋𓀁𓈖𓍹𓇼𓍺𓍹𓇳𓍺<br>
+羽毛：日出时，我未曾说“鹭”，也未曾说“鹮”，托特记下黎明与日之间的沉默，也就是第几次日出。
+
+**第 20 行**　𓇋𓅱𓀀𓃂𓎡𓅱𓇋𓊗𓏽<br>
+我是纯洁的，四遍。
 
 ### 风起之后，两鸟何时同鸣
 
-**第 1 行**　𓄂𓏏𓂝𓅓𓍹𓇼𓍺𓍹𓈗𓍺<br>
-开篇：黎明，涟漪。
+**第 1 行**　𓆓𓂧𓏏𓐍𓆑𓏏𓋴𓊪𓂋𓏏𓂻𓂋𓅱𓋴𓐍𓏏𓉗𓈖𓏏𓐙𓂝𓏏𓏭𓁦𓁦<br>
+抵达双重真理之殿时，应当诵读这些话。
 
-**第 3 行**　𓏇𓇋𓎼𓂋𓀁𓄔𓅓𓈖𓀀<br>
-如我听见的沉默，
+**第 2 行**　𓆓𓂧𓌃𓇋𓈖𓍹𓇼𓍺𓍹𓈗𓍺<br>
+诵念：黎明，涟漪。
 
-**第 4 行**　𓎼𓂋𓀁𓈖𓍹𓇼𓍺𓍹𓆛𓍺<br>
-便是黎明与鱼之间的沉默。这是第一个数；涟漪比黎明晚一息，所以涟漪与鱼之间少 1。
+**第 4 行**　𓄣𓎼𓂋𓀁𓄔𓅓𓈖𓀀<br>
+心：我听见的沉默。
 
-**第 5 行**　𓎼𓂋𓀁𓈖𓍹𓆛𓍺𓍹𓆏𓍺<br>
-便是鱼与蛙之间的沉默。这是第二个数。
+**第 5 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓇼𓍺𓍹𓆛𓍺<br>
+羽毛：黎明与鱼之间的沉默。这是第一个数；涟漪比黎明晚一息，所以涟漪与鱼之间少 1。
 
-**第 7 行**　𓏇𓇋𓎼𓂋𓀁𓈖𓍹𓈗𓍺𓍹𓆛𓍺<br>
-如涟漪与鱼之间的沉默，
+**第 6 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓆛𓍺𓍹𓆏𓍺<br>
+羽毛：鱼与蛙之间的沉默。这是第二个数。
 
-**第 8 行**　𓎼𓂋𓀁𓈖𓍹𓊡𓍺𓍹𓅣𓍺<br>
-便是风与鹭之间的沉默。
+**第 8 行**　𓄣𓎼𓂋𓀁𓈖𓍹𓈗𓍺𓍹𓆛𓍺<br>
+心：涟漪与鱼之间的沉默。
 
-**第 9 行**　𓎼𓂋𓀁𓈖𓍹𓅣𓍺𓂜𓈖𓍹𓇰𓍺𓍹𓅣𓍺<br>
-便是鹭与鹭之间的沉默，直到夜降临。
+**第 9 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓊡𓍺𓍹𓅣𓍺<br>
+羽毛：风与鹭之间的沉默。
 
-**第 11 行**　𓏇𓇋𓎼𓂋𓀁𓈖𓍹𓇏𓍺𓍹𓆏𓍺<br>
-如芦苇与蛙之间的沉默，
+**第 10 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓅣𓍺𓂜𓆓𓂧𓀀𓍹𓇰𓍺𓍹𓅣𓍺<br>
+羽毛：鹭与鹭之间的沉默，我未曾说“夜”。
 
-**第 12 行**　𓎼𓂋𓀁𓈖𓍹𓊡𓍺𓍹𓅞𓍺<br>
-便是风与鹮之间的沉默。
+**第 12 行**　𓄣𓎼𓂋𓀁𓈖𓍹𓇏𓍺𓍹𓆏𓍺<br>
+心：芦苇与蛙之间的沉默。
 
-**第 13 行**　𓎼𓂋𓀁𓈖𓍹𓅞𓍺𓂜𓈖𓍹𓇰𓍺𓍹𓅞𓍺<br>
-便是鹮与鹮之间的沉默，直到夜降临。
+**第 13 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓊡𓍺𓍹𓅞𓍺<br>
+羽毛：风与鹮之间的沉默。
 
-**第 15 行**　𓏇𓇋𓎼𓂋𓀁𓈖𓄤<br>
-如圆满的沉默，
+**第 14 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓅞𓍺𓂜𓆓𓂧𓀀𓍹𓇰𓍺𓍹𓅞𓍺<br>
+羽毛：鹮与鹮之间的沉默，我未曾说“夜”。
 
-**第 16 行**　𓎼𓂋𓀁𓈖𓍹𓆛𓍺𓍹𓇏𓍺<br>
-鱼之后便是芦苇。芦苇与蛙之间因此也少 1。
+**第 16 行**　𓄣𓎼𓂋𓀁𓈖𓄤<br>
+心：圆满的沉默。
 
-**第 17 行**　𓎼𓂋𓀁𓈖𓍹𓆏𓍺𓍹𓊡𓍺<br>
-蛙之后便是风。两鸟同时启程。
+**第 17 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓆛𓍺𓍹𓇏𓍺<br>
+羽毛：鱼之后便是芦苇。芦苇与蛙之间因此也少 1。
 
-**第 18 行**　𓎼𓂋𓀁𓈖𓍹𓅣𓍺𓎛𓈖𓂝𓍹𓅞𓍺𓂜𓈖𓍹𓇰𓍺𓍹𓇰𓍺<br>
-鹭与鹮同鸣而夜未至，之后便是夜。
+**第 18 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓆏𓍺𓍹𓊡𓍺<br>
+羽毛：蛙之后便是风。两鸟同时启程。
 
-**第 19 行**　𓎼𓂋𓀁𓈖𓍹𓅣𓍺𓎛𓈖𓂝𓍹𓅞𓍺𓂜𓈖𓍹𓇰𓍺𓏞𓁟𓎼𓂋𓀁𓈖𓍹𓆏𓍺𓍹𓅣𓍺<br>
-鹭与鹮同鸣而夜未至，托特记下蛙与鹭之间的沉默，也就是最小公倍数。
+**第 19 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓅣𓍺𓎛𓈖𓂝𓍹𓅞𓍺𓂜𓆓𓂧𓀀𓍹𓇰𓍺𓍹𓇰𓍺<br>
+羽毛：鹭与鹮同鸣，我未曾说“夜”，之后便是夜。
 
-**第 21 行**　𓇋𓅱𓆑𓊪𓅱<br>
-至此而终。
+**第 20 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓅣𓍺𓎛𓈖𓂝𓍹𓅞𓍺𓂜𓆓𓂧𓀀𓍹𓇰𓍺𓏞𓁟𓎼𓂋𓀁𓈖𓍹𓆏𓍺𓍹𓅣𓍺<br>
+羽毛：鹭与鹮同鸣，我未曾说“夜”，托特记下蛙与鹭之间的沉默，也就是最小公倍数。
+
+**第 22 行**　𓇋𓅱𓀀𓃂𓎡𓅱𓇋𓊗𓏽<br>
+我是纯洁的，四遍。

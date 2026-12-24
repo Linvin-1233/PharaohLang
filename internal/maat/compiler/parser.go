@@ -8,7 +8,7 @@ import (
 func parse(source string) (*Program, error) {
 	var program Program
 	var stanza *Stanza
-	closed := false
+	declaredPurity := false
 	lineNumber := 1
 	for ; source != ""; lineNumber++ {
 		line, rest, newline := strings.Cut(source, "\n")
@@ -23,38 +23,48 @@ func parse(source string) (*Program, error) {
 		p := verse{tokens}
 		start := p.current().pos
 		switch {
-		case closed:
-			return nil, start.Errorf("nothing may follow the colophon")
-		case len(program.Opening) == 0:
-			program.Opening, err = p.opening()
-		case p.take(openingWord):
-			return nil, start.Errorf("the opening must be the first verse and cannot be repeated")
-		case p.take(likeWord):
-			if err := checkStanza(stanza); err != nil {
-				return nil, err
+		case declaredPurity:
+			return nil, start.Errorf("nothing may follow the declaration of purity")
+		case lineNumber == 1:
+			if !p.take(titleWord) {
+				return nil, start.Errorf("expected the title %s as the first line", titleText)
 			}
-			var likeness Likeness
-			likeness, err = p.likeness(start)
-			program.Stanzas = append(program.Stanzas, Stanza{Likeness: likeness})
-			stanza = &program.Stanzas[len(program.Stanzas)-1]
-		case p.take(silenceWord):
-			if stanza == nil {
-				return nil, start.Errorf("an answer must follow its likeness without a blank line")
-			}
-			var answer Answer
-			answer, err = p.answer(start)
-			stanza.Answers = append(stanza.Answers, answer)
-		case p.take(colophonWord):
 			if p.current().kind != lineEnd {
-				return nil, p.current().pos.Errorf("nothing may follow the colophon")
+				return nil, p.current().pos.Errorf("the title must stand alone on its line")
 			}
-			closed = true
-			fallthrough
+		case p.take(titleWord):
+			return nil, start.Errorf("the title must be the first line and cannot be repeated")
 		case p.current().kind == lineEnd:
 			err = checkStanza(stanza)
 			stanza = nil
+		case len(program.Recitation) == 0:
+			program.Recitation, err = p.recitation()
+		case p.take(recitationWord):
+			return nil, start.Errorf("the recitation must follow the title and cannot be repeated")
+		case p.take(heartWord):
+			if err := checkStanza(stanza); err != nil {
+				return nil, err
+			}
+			var heart Heart
+			heart, err = p.heart(start)
+			program.Stanzas = append(program.Stanzas, Stanza{Heart: heart})
+			stanza = &program.Stanzas[len(program.Stanzas)-1]
+		case p.take(featherWord):
+			if stanza == nil {
+				return nil, start.Errorf("a feather must follow its heart without a blank line")
+			}
+			var feather Feather
+			feather, err = p.feather(start)
+			stanza.Feathers = append(stanza.Feathers, feather)
+		case p.take(declarationOfPurityWord):
+			if p.current().kind != lineEnd {
+				return nil, p.current().pos.Errorf("nothing may follow the declaration of purity")
+			}
+			declaredPurity = true
+			err = checkStanza(stanza)
+			stanza = nil
 		default:
-			return nil, start.Errorf("expected a likeness, an answer, or the colophon")
+			return nil, start.Errorf("expected a heart, a feather, or the declaration of purity %s", declarationOfPurityText)
 		}
 		if err != nil {
 			return nil, err
@@ -66,18 +76,22 @@ func parse(source string) (*Program, error) {
 	if err := checkStanza(stanza); err != nil {
 		return nil, err
 	}
-	if len(program.Opening) == 0 {
-		return nil, Position{1, 1}.Errorf("expected the opening 𓄂𓏏𓂝𓅓 as the first verse")
+	end := Position{lineNumber, 1}
+	if lineNumber == 1 {
+		return nil, end.Errorf("expected the title %s as the first line", titleText)
 	}
-	if !closed {
-		return nil, Position{lineNumber, 1}.Errorf("the poem is missing its colophon 𓇋𓅱𓆑𓊪𓅱")
+	if len(program.Recitation) == 0 {
+		return nil, end.Errorf("expected the recitation %s followed by names after the title", recitationText)
+	}
+	if !declaredPurity {
+		return nil, end.Errorf("the poem is missing its declaration of purity %s", declarationOfPurityText)
 	}
 	return &program, nil
 }
 
 func checkStanza(stanza *Stanza) error {
-	if stanza != nil && len(stanza.Answers) == 0 {
-		return stanza.Likeness.Pos.Errorf("a likeness needs at least one answer")
+	if stanza != nil && len(stanza.Feathers) == 0 {
+		return stanza.Heart.Pos.Errorf("a heart needs at least one feather; a blank line ends the stanza")
 	}
 	return nil
 }
@@ -143,9 +157,9 @@ func (p *verse) numeral() (*big.Int, error) {
 	return value, nil
 }
 
-func (p *verse) opening() ([]Chord, error) {
-	if !p.take(openingWord) {
-		return nil, p.current().pos.Errorf("expected the opening 𓄂𓏏𓂝𓅓 as the first verse")
+func (p *verse) recitation() ([]Chord, error) {
+	if !p.take(recitationWord) {
+		return nil, p.current().pos.Errorf("expected the recitation %s followed by names after the title", recitationText)
 	}
 	var chords []Chord
 	var gap *big.Int
@@ -165,66 +179,69 @@ func (p *verse) opening() ([]Chord, error) {
 	}
 }
 
-func (p *verse) likeness(pos Position) (Likeness, error) {
-	like := Likeness{Pos: pos}
+func (p *verse) heart(pos Position) (Heart, error) {
+	heart := Heart{Pos: pos}
 	if !p.take(silenceWord) {
-		return like, p.current().pos.Errorf("expected silence after 'like'")
+		return heart, p.current().pos.Errorf("expected silence after 'heart'")
 	}
 	if p.take(heardWord) {
-		return like, nil
+		return heart, nil
 	}
 	if !p.take(ofWord) {
-		return like, p.current().pos.Errorf("expected 'of' or 'that I have heard' after silence")
+		return heart, p.current().pos.Errorf("expected 'of' or 'that I have heard' after silence")
 	}
 	if p.current().kind == numberToken {
 		number, err := p.numeral()
-		like.Numeral = number
-		return like, err
+		heart.Numeral = number
+		return heart, err
 	}
 	phrase, err := p.phrase()
-	like.Phrase = phrase
-	return like, err
+	heart.Phrase = phrase
+	return heart, err
 }
 
-func (p *verse) answer(pos Position) (Answer, error) {
-	a := Answer{Pos: pos}
+func (p *verse) feather(pos Position) (Feather, error) {
+	feather := Feather{Pos: pos}
+	if !p.take(silenceWord) {
+		return feather, p.current().pos.Errorf("expected silence after 'feather'")
+	}
 	if !p.take(ofWord) {
-		return a, p.current().pos.Errorf("expected 'of' after silence in the answer")
+		return feather, p.current().pos.Errorf("expected 'of' after silence in the feather")
 	}
 	var err error
-	a.Call, err = p.chord()
+	feather.Call, err = p.chord()
 	if err != nil {
-		return a, err
+		return feather, err
 	}
-	for p.take(withoutWord) {
+	for p.take(denialWord) {
 		name, err := p.name()
 		if err != nil {
-			return a, err
+			return feather, err
 		}
-		a.Absent = append(a.Absent, name)
+		feather.Denied = append(feather.Denied, name)
 	}
-	a.Action, err = p.action()
-	return a, err
+	feather.Answer, err = p.answer()
+	return feather, err
 }
 
-func (p *verse) action() (Action, error) {
+func (p *verse) answer() (Answer, error) {
 	if !p.take(writeWord) {
 		names, err := p.chord()
-		return Action{Kind: Speak, Names: names}, err
+		return Answer{Kind: Speak, Names: names}, err
 	}
 	if p.take(silenceWord) {
 		if p.take(ofWord) {
 			names, err := p.phrase()
-			return Action{Kind: WritePhrase, Names: names}, err
+			return Answer{Kind: WritePhrase, Names: names}, err
 		}
-		return Action{Kind: WriteSilence}, nil
+		return Answer{Kind: WriteSilence}, nil
 	}
 	if p.take(sayingWord) {
 		tok := p.current()
 		if p.take(signsToken) {
-			return Action{Kind: WriteSigns, Signs: tok.text}, nil
+			return Answer{Kind: WriteSigns, Signs: tok.text}, nil
 		}
-		return Action{}, tok.pos.Errorf("Thoth needs at least one sign to write")
+		return Answer{}, tok.pos.Errorf("Thoth needs at least one sign to write")
 	}
-	return Action{}, p.current().pos.Errorf("expected a silence or 'saying' for Thoth to write")
+	return Answer{}, p.current().pos.Errorf("expected a silence or 'saying' for Thoth to write")
 }

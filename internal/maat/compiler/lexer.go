@@ -15,36 +15,46 @@ type tokenKind int
 
 const (
 	lineEnd tokenKind = iota
-	openingWord
-	likeWord
+	titleWord
+	recitationWord
+	heartWord
+	featherWord
 	silenceWord
 	ofWord
 	heardWord
 	withWord
-	withoutWord
+	denialWord
 	writeWord
 	sayingWord
-	colophonWord
+	declarationOfPurityWord
 	nameToken
 	numberToken
 	signsToken
 	unknownToken
 )
 
+const (
+	titleText               = "𓆓𓂧𓏏𓐍𓆑𓏏𓋴𓊪𓂋𓏏𓂻𓂋𓅱𓋴𓐍𓏏𓉗𓈖𓏏𓐙𓂝𓏏𓏭𓁦𓁦"
+	recitationText          = "𓆓𓂧𓌃𓇋𓈖"
+	declarationOfPurityText = "𓇋𓅱𓀀𓃂𓎡𓅱𓇋𓊗𓏽"
+)
+
 var words = [...]struct {
 	kind tokenKind
 	text string
 }{
-	{openingWord, "𓄂𓏏𓂝𓅓"},
-	{likeWord, "𓏇𓇋"},
+	{titleWord, titleText},
+	{recitationWord, recitationText},
+	{heartWord, "𓄣"},
+	{featherWord, "𓆄"},
 	{silenceWord, "𓎼𓂋𓀁"},
 	{ofWord, "𓈖"},
 	{heardWord, "𓄔𓅓𓈖𓀀"},
 	{withWord, "𓎛𓈖𓂝"},
-	{withoutWord, "𓂜𓈖"},
+	{denialWord, "𓂜𓆓𓂧𓀀"},
 	{writeWord, "𓏞𓁟"},
 	{sayingWord, "𓂋𓆓𓂧"},
-	{colophonWord, "𓇋𓅱𓆑𓊪𓅱"},
+	{declarationOfPurityWord, declarationOfPurityText},
 }
 
 type token struct {

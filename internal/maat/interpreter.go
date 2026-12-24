@@ -11,36 +11,34 @@ import (
 )
 
 type rule struct {
-	answer   compiler.Answer
-	numeral  *big.Int
-	likeness *phrase
-	written  *phrase
+	feather     compiler.Feather
+	numeral     *big.Int
+	heartPhrase *phrase
+	written     *phrase
 }
 
 func Interpret(program Program, input io.Reader, output io.Writer) error {
-	pending := schedule{waiting: make(map[string]map[*promise]struct{})}
-	var openingDue *big.Int
-	nextOpening := 0
-	if len(program.Opening) != 0 {
-		openingDue = new(big.Int)
-		nextOpening = 1
-		pending.add(&promise{due: openingDue, made: openingDue, action: compiler.Action{Kind: compiler.Speak, Names: program.Opening[0].Names}})
+	pending := schedule{waiting: make(map[string]map[*weighing]struct{})}
+	var recitationDue *big.Int
+	recitation := program.Recitation
+	if len(recitation) != 0 {
+		recitationDue = new(big.Int)
 	}
 
 	var rules []rule
 	var phrases []*phrase
 	for _, stanza := range program.Stanzas {
-		likeness := newPhrase(stanza.Likeness.Phrase)
-		if likeness != nil {
-			phrases = append(phrases, likeness)
+		heartPhrase := newPhrase(stanza.Heart.Phrase)
+		if heartPhrase != nil {
+			phrases = append(phrases, heartPhrase)
 		}
-		for _, answer := range stanza.Answers {
+		for _, feather := range stanza.Feathers {
 			var written *phrase
-			if answer.Action.Kind == compiler.WritePhrase {
-				written = newPhrase(answer.Action.Names)
+			if feather.Answer.Kind == compiler.WritePhrase {
+				written = newPhrase(feather.Answer.Names)
 				phrases = append(phrases, written)
 			}
-			rules = append(rules, rule{answer, stanza.Likeness.Numeral, likeness, written})
+			rules = append(rules, rule{feather, stanza.Heart.Numeral, heartPhrase, written})
 		}
 	}
 	words := bufio.NewScanner(input)
@@ -49,39 +47,42 @@ func Interpret(program Program, input io.Reader, output io.Writer) error {
 	words.Buffer(make([]byte, 4096), int(^uint(0)>>1))
 	listener := listener{scanner: words}
 	names := make(map[string]bool)
-	for pending.queue.Len() != 0 {
-		now := pending.queue[0].due
+	for recitationDue != nil || pending.queue.Len() != 0 {
+		now := recitationDue
+		if pending.queue.Len() != 0 && (now == nil || pending.queue[0].due.Cmp(now) < 0) {
+			now = pending.queue[0].due
+		}
 		clear(names)
 		if err := deliver(&pending, now, names, output); err != nil {
 			return err
 		}
-		if openingDue != nil && openingDue.Cmp(now) == 0 {
-			openingDue = nil
-			if nextOpening < len(program.Opening) {
-				chord := program.Opening[nextOpening]
-				nextOpening++
-				due := new(big.Int).Add(now, nextBreath)
-				if chord.Silence != nil {
-					due.Add(due, chord.Silence)
+		if now == recitationDue {
+			for _, name := range recitation[0].Names {
+				names[name.Text] = true
+			}
+			recitation = recitation[1:]
+			recitationDue = nil
+			if len(recitation) != 0 {
+				recitationDue = new(big.Int).Add(now, nextBreath)
+				if gap := recitation[0].Silence; gap != nil {
+					recitationDue.Add(recitationDue, gap)
 				}
-				openingDue = due
-				pending.add(&promise{due: due, made: now, action: compiler.Action{Kind: compiler.Speak, Names: chord.Names}})
 			}
 		}
 		if len(names) == 0 {
 			continue
 		}
-		pending.breakPromises(names)
+		pending.applyDenials(names)
 		for _, phrase := range phrases {
 			phrase.hear(now, names)
 		}
 		for order, rule := range rules {
-			p, err := rule.promise(now, order, names, &listener)
+			weighing, err := rule.startWeighing(now, order, names, &listener)
 			if err != nil {
 				return err
 			}
-			if p != nil {
-				pending.add(p)
+			if weighing != nil {
+				pending.add(weighing)
 			}
 		}
 	}
@@ -91,10 +92,10 @@ func Interpret(program Program, input io.Reader, output io.Writer) error {
 func deliver(pending *schedule, now *big.Int, names map[string]bool, output io.Writer) error {
 	var line strings.Builder
 	for len(pending.queue) != 0 && pending.queue[0].due.Cmp(now) == 0 {
-		p := pending.queue[0]
-		pending.remove(p)
-		if p.action.Kind == compiler.Speak {
-			for _, name := range p.action.Names {
+		w := pending.queue[0]
+		pending.remove(w)
+		if w.answer.Kind == compiler.Speak {
+			for _, name := range w.answer.Names {
 				names[name.Text] = true
 			}
 			continue
@@ -102,13 +103,13 @@ func deliver(pending *schedule, now *big.Int, names map[string]bool, output io.W
 		if line.Len() != 0 {
 			line.WriteByte(' ')
 		}
-		if p.action.Kind == compiler.WriteSigns {
-			line.WriteString(p.action.Signs)
+		if w.answer.Kind == compiler.WriteSigns {
+			line.WriteString(w.answer.Signs)
 		} else {
-			line.WriteString(compiler.FormatNumeral(p.value))
+			line.WriteString(compiler.FormatNumeral(w.value))
 		}
 	}
-	// Write before any answer in this breath can wait for the listener.
+	// Write before any feather in this breath can wait for the listener.
 	if line.Len() != 0 {
 		line.WriteByte('\n')
 		if _, err := io.WriteString(output, line.String()); err != nil {
@@ -118,13 +119,13 @@ func deliver(pending *schedule, now *big.Int, names map[string]bool, output io.W
 	return nil
 }
 
-func (r rule) promise(now *big.Int, order int, names map[string]bool, input *listener) (*promise, error) {
-	for _, name := range r.answer.Call {
+func (r rule) startWeighing(now *big.Int, order int, names map[string]bool, input *listener) (*weighing, error) {
+	for _, name := range r.feather.Call {
 		if !names[name.Text] {
 			return nil, nil
 		}
 	}
-	for _, name := range r.answer.Absent {
+	for _, name := range r.feather.Denied {
 		if names[name.Text] {
 			return nil, nil
 		}
@@ -137,24 +138,24 @@ func (r rule) promise(now *big.Int, order int, names map[string]bool, input *lis
 		}
 	}
 	gap := r.numeral
-	if r.likeness != nil {
-		gap = r.likeness.silence()
+	if r.heartPhrase != nil {
+		gap = r.heartPhrase.silence()
 	} else if gap == nil {
 		var err error
 		gap, err = input.hear()
 		if err != nil {
-			return nil, r.answer.Pos.Errorf("%v", err)
+			return nil, r.feather.Pos.Errorf("%v", err)
 		}
 	}
 	if gap == nil {
 		return nil, nil
 	}
-	if r.answer.Action.Kind == compiler.WriteSilence {
+	if r.feather.Answer.Kind == compiler.WriteSilence {
 		value = gap
 	}
 	due := new(big.Int).Add(now, gap)
 	due.Add(due, nextBreath)
-	return &promise{due: due, made: now, order: order, action: r.answer.Action, absent: r.answer.Absent, value: value}, nil
+	return &weighing{due: due, began: now, order: order, answer: r.feather.Answer, denied: r.feather.Denied, value: value}, nil
 }
 
 type listener struct {

@@ -12,21 +12,22 @@ import (
 )
 
 const (
-	opening  = "𓄂𓏏𓂝𓅓"
-	likeness = "𓏇𓇋𓎼𓂋𓀁"
-	silence  = "𓎼𓂋𓀁"
-	of       = "𓈖"
-	answer   = silence + of
-	hearing  = "𓄔𓅓𓈖𓀀"
-	with     = "𓎛𓈖𓂝"
-	without  = "𓂜𓈖"
-	writing  = "𓏞𓁟"
-	saying   = "𓂋𓆓𓂧"
-	end      = "𓇋𓅱𓆑𓊪𓅱"
-	zero     = "𓄤"
-	one      = "𓏺"
-	two      = "𓏻"
-	three    = "𓏼"
+	title               = "𓆓𓂧𓏏𓐍𓆑𓏏𓋴𓊪𓂋𓏏𓂻𓂋𓅱𓋴𓐍𓏏𓉗𓈖𓏏𓐙𓂝𓏏𓏭𓁦𓁦"
+	recitation          = "𓆓𓂧𓌃𓇋𓈖"
+	heart               = "𓄣" + silence
+	silence             = "𓎼𓂋𓀁"
+	of                  = "𓈖"
+	feather             = "𓆄" + silence + of
+	hearing             = "𓄔𓅓𓈖𓀀"
+	with                = "𓎛𓈖𓂝"
+	denial              = "𓂜𓆓𓂧𓀀"
+	writing             = "𓏞𓁟"
+	saying              = "𓂋𓆓𓂧"
+	declarationOfPurity = "𓇋𓅱𓀀𓃂𓎡𓅱𓇋𓊗𓏽"
+	zero                = "𓄤"
+	one                 = "𓏺"
+	two                 = "𓏻"
+	three               = "𓏼"
 )
 
 const (
@@ -37,12 +38,12 @@ const (
 	e = "𓍹𓀄𓍺"
 )
 
-func poem(first string, stanzas ...string) string {
-	return opening + first + "\n" + strings.Join(append(stanzas, end), "\n") + "\n"
+func poem(recited string, stanzas ...string) string {
+	return title + "\n" + recitation + recited + "\n" + strings.Join(append(stanzas, declarationOfPurity), "\n") + "\n"
 }
 
-func stanza(like string, answers ...string) string {
-	return likeness + like + "\n" + answer + strings.Join(answers, "\n"+answer)
+func stanza(heartBody string, feathers ...string) string {
+	return heart + heartBody + "\n" + feather + strings.Join(feathers, "\n"+feather)
 }
 
 func recite(t *testing.T, source, input string) string {
@@ -58,14 +59,14 @@ func recite(t *testing.T, source, input string) string {
 	return output.String()
 }
 
-func TestSilencesAndPromises(t *testing.T) {
+func TestSilencesAndWeighings(t *testing.T) {
 	say := writing + saying
 	write := writing + silence
 	const heh = "𓁨"
 	for _, tc := range []struct {
 		name, source, input, want string
 	}{
-		{"opening chords and gaps", poem(a+with+a+with+b+zero+c+three+d+e,
+		{"recitation chords and gaps", poem(a+with+a+with+b+zero+c+three+d+e,
 			stanza(of+zero,
 				a+with+b+say+"𓀀",
 				c+write+of+a+c,
@@ -76,19 +77,19 @@ func TestSilencesAndPromises(t *testing.T) {
 			stanza(of+a+b, b+write+of+a+b)), "", "𓏻\n𓏻\n𓏻\n𓏽\n𓏽\n𓏽\n𓏽\n"},
 		{"same-breath names cannot complete two positions", poem(a+b+a+one+b+with+c,
 			stanza(of+zero, c+write+of+a+b+c)), "", two + "\n"},
-		{"absence at call, in silence and at delivery", poem(a+with+b+with+c+a+b+a+with+d+c,
-			stanza(of+three, a+without+b+say+"𓀀", a+without+c+say+"𓀁"),
-			stanza(of+one, a+without+d+say+"𓀂"),
-			stanza(of+two, a+without+c+say+"𓀃")), "", "𓀂\n𓀂\n𓀃\n𓀀\n"},
-		{"oversized opening gap and likeness", poem(a+strings.Repeat(heh, 5)+b,
+		{"denial at call, in silence and at delivery", poem(a+with+b+with+c+a+b+a+with+d+c,
+			stanza(of+three, a+denial+b+say+"𓀀", a+denial+c+say+"𓀁"),
+			stanza(of+one, a+denial+d+say+"𓀂"),
+			stanza(of+two, a+denial+c+say+"𓀃")), "", "𓀂\n𓀂\n𓀃\n𓀀\n"},
+		{"oversized recitation gap and heart", poem(a+strings.Repeat(heh, 5)+b,
 			stanza(of+a+b, b+write)), "", strings.Repeat(heh, 5) + "\n"},
-		{"hear only if otherwise eligible, one number per promise", poem(a+with+c+b,
-			stanza(hearing, a+without+c+write, a+write+of+b+a, a+write, b+write, b+write, b+write)), "02\u2003𓏼\t1", "𓏻 𓏺\n𓏼\n"},
-		{"unreachable promises, heard EOF and allowed signs in names or sayings",
-			poem("𓍹"+opening+"𓍺"+with+a,
+		{"hear only if otherwise eligible, one number per weighing", poem(a+with+c+b,
+			stanza(hearing, a+denial+c+write, a+write+of+b+a, a+write, b+write, b+write, b+write)), "02\u2003𓏼\t1", "𓏻 𓏺\n𓏼\n"},
+		{"unreachable weighings, heard EOF and allowed signs in names or sayings",
+			poem("𓍹"+recitation+"𓍺"+with+a,
 				stanza(of+b+a, a+say+"𓍺", b+b),
 				stanza(hearing, a+write),
-				stanza(of+zero, "𓍹"+opening+"𓍺"+say+"𓍹"+opening)), "", "𓍹" + opening + "\n"},
+				stanza(of+zero, "𓍹"+recitation+"𓍺"+say+"𓍹"+recitation)), "", "𓍹" + recitation + "\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := recite(t, tc.source, tc.input); got != tc.want {
@@ -111,10 +112,10 @@ func TestVerseAndStanzaOrder(t *testing.T) {
 		rng.Shuffle(len(stanzas), func(i, j int) { stanzas[i], stanzas[j] = stanzas[j], stanzas[i] })
 		var verses, second, third []string
 		for _, lines := range stanzas {
-			answers := lines[1:]
-			rng.Shuffle(len(answers), func(i, j int) { answers[i], answers[j] = answers[j], answers[i] })
-			verses = append(verses, stanza(lines[0], answers...))
-			for _, line := range answers {
+			feathers := lines[1:]
+			rng.Shuffle(len(feathers), func(i, j int) { feathers[i], feathers[j] = feathers[j], feathers[i] })
+			verses = append(verses, stanza(lines[0], feathers...))
+			for _, line := range feathers {
 				if _, text, ok := strings.Cut(line, say); ok {
 					switch text {
 					case "𓀁", "𓀂", "𓀅":
@@ -125,8 +126,8 @@ func TestVerseAndStanzaOrder(t *testing.T) {
 				}
 			}
 		}
-		// Breath 2 starts with the promise from breath 0. In breath 3,
-		// the promises from breath 1 precede the one from breath 2.
+		// Breath 2 starts with the weighing from breath 0. In breath 3,
+		// the weighings from breath 1 precede the one from breath 2.
 		want := "𓀀 " + strings.Join(second, " ") + "\n" + strings.Join(third, " ") + " 𓀆\n"
 		if got := recite(t, poem(a, verses...), ""); got != want {
 			t.Fatalf("permutation %d: output %q, want %q", i, got, want)
@@ -154,7 +155,7 @@ func TestHearingAndStreaming(t *testing.T) {
 	}
 	for _, word := range []string{"-1", "+2", "𓏺𓏺", "word"} {
 		err := Interpret(program, strings.NewReader(word), io.Discard)
-		if err == nil || !strings.HasPrefix(err.Error(), "3:1 ") || !strings.Contains(err.Error(), fmt.Sprintf("heard %q", word)) {
+		if err == nil || !strings.HasPrefix(err.Error(), "4:1 ") || !strings.Contains(err.Error(), fmt.Sprintf("heard %q", word)) {
 			t.Errorf("input %q: error %v", word, err)
 		}
 	}
@@ -228,48 +229,61 @@ func TestHearingAndStreaming(t *testing.T) {
 }
 
 func TestValidation(t *testing.T) {
-	first := opening + a
-	like := likeness + of + zero
+	recited := title + "\n" + recitation + a
+	laidHeart := heart + of + zero
 	for _, tc := range []struct {
 		source, position, problem string
 	}{
-		{"", "1:1", opening},
-		{"\n" + first + "\n" + end, "1:1", opening},
-		{end, "1:1", opening},
-		{first + "\n", "2:1", end},
-		{first + "\n" + first + "\n" + end, "2:1", "opening"},
-		{first + "\n" + end + "\n\n", "3:1", "follow the colophon"},
-		{first + "\n" + end + a, "2:6", "colophon"},
-		{first + "\n" + answer + a + a + "\n" + end, "2:1", "likeness"},
-		{first + "\n" + like + "\n\n" + answer + a + a + "\n" + end, "2:1", "answer"},
-		{first + "\n" + like + "\n" + end, "2:1", "answer"},
-		{first + "\n" + like + "\n" + answer + a + a + "\n\n" + answer + a + a + "\n" + end, "5:1", "likeness"},
-		{opening + "𓍹𓍺\n" + end, "1:5", "empty cartouche"},
-		{opening + "𓍹𓀀\n" + end, "1:5", "unclosed cartouche"},
-		{opening + "𓍹" + a + "\n" + end, "1:6", "nested cartouche"},
-		{poem(a, stanza(of+a, a+a)), "2:7", "two names"},
-		{poem(a, stanza(of+zero, a+writing+silence+of+a)), "3:14", "two names"},
-		{poem(a, stanza(of+one+one, a+a)), "2:7", "𓏼, not 𓏺𓏺𓏺"},
-		{poem(a, stanza(of+one+"𓁨", a+a)), "2:7", "𓏼, not 𓏺𓏺𓏺"},
-		{poem(a, stanza(of+one+"𓍢", a+a)), "2:7", "𓏼, not 𓏺𓏺𓏺"},
-		{poem(a, stanza(of+strings.Repeat("𓆐", 10), a+a)), "2:7", "𓏼, not 𓏺𓏺𓏺"},
-		{poem(a, stanza(of+zero+one, a+a)), "2:7", "𓏼, not 𓏺𓏺𓏺"},
-		{poem(a, likeness), "2:6", "heard"},
-		{poem(a, stanza(hearing, a+writing+saying)), "3:13", "sign"},
-		{poem(a, stanza(hearing, a+writing+b)), "3:10", "write"},
-		{poem(a, stanza(of+zero, a)), "3:8", "name"},
-		{poem(a + one), "1:9", "name"},
-		{poem(one + a), "1:5", "name"},
-		{poem(a + "𓀀"), "1:8", "name"},
-		{poem(a, stanza(of+zero, b+a)), "3:5", "nobody speaks"},
-		{poem(a, stanza(of+zero, a+without+b+a)), "3:10", "nobody speaks"},
-		{poem(a, stanza(of+a+b, a+a)), "2:10", "nobody speaks"},
-		{poem(a, stanza(of+zero, a+writing+silence+of+a+b)), "3:17", "nobody speaks"},
-		{poem(a, stanza(of+zero, a+without+a+a)), "3:10", "both heard and absent"},
-		{first + " \n" + end, "1:8", "U+0020"},
-		{first + "\r", "1:8", "U+000D"},
-		{"\ufeff" + first + "\n" + end, "1:1", "U+FEFF"},
-		{first + "\n" + end + "\U00013430", "2:6", "U+13430"},
+		{"", "1:1", "expected the title " + title},
+		{recitation + a + "\n" + declarationOfPurity, "1:1", "expected the title " + title},
+		{"\n" + recited + "\n" + declarationOfPurity, "1:1", "expected the title " + title},
+		{recitation + a + "\n" + recited + "\n" + declarationOfPurity, "1:1", "expected the title " + title},
+		{declarationOfPurity, "1:1", "expected the title " + title},
+		{title + a + "\n" + recited, "1:26", "title must stand alone"},
+		{title + "\n" + recited, "2:1", "title must be the first line and cannot be repeated"},
+		{recited + "\n" + title + "\n" + declarationOfPurity, "3:1", "title must be the first line and cannot be repeated"},
+		{title + "\n\n", "3:1", "expected the recitation " + recitation},
+		{title + "\n" + declarationOfPurity, "2:1", "expected the recitation " + recitation},
+		{title + "\n" + recitation + "\n" + declarationOfPurity, "2:6", "name"},
+		{recited + "\n", "3:1", "missing its declaration of purity " + declarationOfPurity},
+		{recited + "\n" + recitation + a + "\n" + declarationOfPurity, "3:1", "recitation must follow the title and cannot be repeated"},
+		{recited + "\n" + declarationOfPurity + "\n\n", "4:1", "follow the declaration of purity"},
+		{recited + "\n" + declarationOfPurity + "\n" + declarationOfPurity, "4:1", "follow the declaration of purity"},
+		{recited + "\n" + declarationOfPurity + a, "3:10", "declaration of purity"},
+		{recited + "\n" + feather + a + a + "\n" + declarationOfPurity, "3:1", "a feather must follow its heart without a blank line"},
+		{recited + "\n" + laidHeart + "\n\n" + feather + a + a + "\n" + declarationOfPurity, "3:1", "a heart needs at least one feather; a blank line ends the stanza"},
+		{recited + "\n" + laidHeart + "\n" + declarationOfPurity, "3:1", "a heart needs at least one feather"},
+		{recited + "\n" + laidHeart + "\n" + feather + a + a + "\n\n" + feather + a + a + "\n" + declarationOfPurity, "6:1", "a feather must follow its heart without a blank line"},
+		{poem(a, laidHeart+"\n"+silence+of+a+a), "4:1", "expected a heart, a feather, or the declaration of purity"},
+		{poem(a, "𓄣"+of+zero), "3:2", "expected silence after 'heart'"},
+		{poem(a, laidHeart+"\n𓆄"+of+a+a), "4:2", "expected silence after 'feather'"},
+		{poem(a, laidHeart+"\n𓆄"+silence+a+a), "4:5", "expected 'of' after silence in the feather"},
+		{title + "\n" + recitation + "𓍹𓍺\n" + declarationOfPurity, "2:6", "empty cartouche"},
+		{title + "\n" + recitation + "𓍹𓀀\n" + declarationOfPurity, "2:6", "unclosed cartouche"},
+		{title + "\n" + recitation + "𓍹" + a + "\n" + declarationOfPurity, "2:7", "nested cartouche"},
+		{poem(a, stanza(of+a, a+a)), "3:6", "two names"},
+		{poem(a, stanza(of+zero, a+writing+silence+of+a)), "4:15", "two names"},
+		{poem(a, stanza(of+one+one, a+a)), "3:6", "𓏼, not 𓏺𓏺𓏺"},
+		{poem(a, stanza(of+one+"𓁨", a+a)), "3:6", "𓏼, not 𓏺𓏺𓏺"},
+		{poem(a, stanza(of+one+"𓍢", a+a)), "3:6", "𓏼, not 𓏺𓏺𓏺"},
+		{poem(a, stanza(of+strings.Repeat("𓆐", 10), a+a)), "3:6", "𓏼, not 𓏺𓏺𓏺"},
+		{poem(a, stanza(of+zero+one, a+a)), "3:6", "𓏼, not 𓏺𓏺𓏺"},
+		{poem(a, heart), "3:5", "heard"},
+		{poem(a, stanza(hearing, a+writing+saying)), "4:14", "sign"},
+		{poem(a, stanza(hearing, a+writing+b)), "4:11", "write"},
+		{poem(a, stanza(of+zero, a)), "4:9", "name"},
+		{poem(a + one), "2:10", "name"},
+		{poem(one + a), "2:6", "name"},
+		{poem(a + "𓀀"), "2:9", "name"},
+		{poem(a, stanza(of+zero, b+a)), "4:6", "nobody speaks"},
+		{poem(a, stanza(of+zero, a+denial+b+a)), "4:13", "nobody speaks"},
+		{poem(a, stanza(of+a+b, a+a)), "3:9", "nobody speaks"},
+		{poem(a, stanza(of+zero, a+writing+silence+of+a+b)), "4:18", "nobody speaks"},
+		{poem(a, stanza(of+zero, a+denial+a+a)), "4:13", "one feather cannot both listen for and deny"},
+		{recited + " \n" + declarationOfPurity, "2:9", "U+0020"},
+		{recited + "\r", "2:9", "U+000D"},
+		{"\ufeff" + recited + "\n" + declarationOfPurity, "1:1", "U+FEFF"},
+		{recited + "\n" + declarationOfPurity + "\U00013430", "3:10", "U+13430"},
 	} {
 		t.Run(fmt.Sprintf("%s %s", tc.position, tc.problem), func(t *testing.T) {
 			_, err := Compile(tc.source)
@@ -278,10 +292,16 @@ func TestValidation(t *testing.T) {
 			}
 		})
 	}
-	if _, err := Compile(strings.ReplaceAll(poem(a, "", stanza(of+zero, a+a), ""), "\n", "\r\n")); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := Compile(first + "\n" + end); err != nil {
-		t.Fatal(err)
+}
+
+func TestBlankLinesBetweenParts(t *testing.T) {
+	source := poem(a, "", stanza(of+zero, a+a), "", stanza(of+zero, a+a), "")
+	source = strings.Replace(source, title+"\n", title+"\n\n", 1)
+	for _, source := range []string{source, strings.ReplaceAll(source, "\n", "\r\n"),
+		title + "\n" + recitation + a + "\n" + declarationOfPurity,
+		title + "\n\n" + recitation + a + "\n\n" + declarationOfPurity + "\n"} {
+		if _, err := Compile(source); err != nil {
+			t.Errorf("valid poem: %v", err)
+		}
 	}
 }

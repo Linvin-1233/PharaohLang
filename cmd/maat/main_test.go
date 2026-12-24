@@ -26,10 +26,11 @@ func TestCommandLine(t *testing.T) {
 
 func TestCheckMode(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "𓂀.maat")
-	source := `𓄂𓏏𓂝𓅓𓍹𓀀𓍺
-𓏇𓇋𓎼𓂋𓀁𓄔𓅓𓈖𓀀
-𓎼𓂋𓀁𓈖𓍹𓀀𓍺𓏞𓁟𓎼𓂋𓀁
-𓇋𓅱𓆑𓊪𓅱`
+	source := `𓆓𓂧𓏏𓐍𓆑𓏏𓋴𓊪𓂋𓏏𓂻𓂋𓅱𓋴𓐍𓏏𓉗𓈖𓏏𓐙𓂝𓏏𓏭𓁦𓁦
+𓆓𓂧𓌃𓇋𓈖𓍹𓀀𓍺
+𓄣𓎼𓂋𓀁𓄔𓅓𓈖𓀀
+𓆄𓎼𓂋𓀁𓈖𓍹𓀀𓍺𓏞𓁟𓎼𓂋𓀁
+𓇋𓅱𓀀𓃂𓎡𓅱𓇋𓊗𓏽`
 	if err := os.WriteFile(file, []byte(source), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +54,7 @@ func TestCheckMode(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, args := range [][]string{{file}, {"--check", file}} {
-		if err := run(args); err == nil || !strings.HasPrefix(err.Error(), "1:1 expected the opening") {
+		if err := run(args); err == nil || !strings.HasPrefix(err.Error(), "1:1 expected the title") {
 			t.Errorf("run(%q) returned %v", args, err)
 		}
 	}

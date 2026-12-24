@@ -55,11 +55,11 @@ func translate(machine []instruction, initial []int) string {
 	state := func(index int) string { return name('𓀀', index) }
 	front := func(index int) string { return name('𓀁', index) }
 	back := func(index int) string { return name('𓀂', index) }
-	var first strings.Builder
+	var recited strings.Builder
 	for i, value := range initial {
-		first.WriteString(front(i) + compiler.FormatNumeral(big.NewInt(int64(value))) + back(i))
+		recited.WriteString(front(i) + compiler.FormatNumeral(big.NewInt(int64(value))) + back(i))
 	}
-	first.WriteString(state(0))
+	recited.WriteString(state(0))
 
 	reachable := make([]bool, len(machine))
 	var visit func(int)
@@ -97,10 +97,10 @@ func translate(machine []instruction, initial []int) string {
 				stanza(of+x+xEnd, call+d),
 				stanza(of+zero, call+e),
 				stanza(of+zero, d+with+e+state(op.ifZero)),
-				stanza(of+zero, e+without+d+x),
-				stanza(of+zero, d+without+e+xEnd+with+state(op.next)))
+				stanza(of+zero, e+denial+d+x),
+				stanza(of+zero, d+denial+e+xEnd+with+state(op.next)))
 		case halt:
-			// The halt has no machine instruction. These answers only
+			// The halt has no machine instruction. These feathers only
 			// observe the last value of each counter for comparison.
 			var readings []string
 			for i := range initial {
@@ -109,7 +109,7 @@ func translate(machine []instruction, initial []int) string {
 			verses = append(verses, stanza(of+zero, readings...))
 		}
 	}
-	return poem(first.String(), verses...)
+	return poem(recited.String(), verses...)
 }
 
 func TestCounterMachines(t *testing.T) {
