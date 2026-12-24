@@ -2,6 +2,8 @@
 
 The `maat` executable contains both the compiler and interpreter. `maat --check <file.maat>` validates a program; `maat <file.maat>` validates and executes it. Prebuilt executables need neither Go nor a C compiler.
 
+The published release, `v0.1.0-alpha.1`, contains the earlier language and cannot run the poems described in this documentation. The [redesigned language](language.md) is not part of a release yet. To use it, [install from source](#install-from-source).
+
 ## Command-line installation
 
 The installers detect the OS/CPU, download the selected version, verify its archive against `checksums.txt`, and install for the current user without administrator privileges. They do not install for other users. Always select an explicit published tag, including the `v` prefix; prereleases work without a Latest release.

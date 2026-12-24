@@ -137,7 +137,7 @@ One breath is one line of output. Whatever is written in the same breath shares 
 
 A stanza that begins with 𓏇𓇋𓎼𓂋𓀁𓄔𓅓𓈖𓀀 listens to standard input. Each promise takes the next number. Numbers are separated by whitespace and written in decimal digits or as numerals. Any other word ends the recitation with an error.
 
-An answer takes a number only when nothing else prevents its promise. When no number is left, nothing is heard and nothing is promised. A poem that listens in a refrain therefore stops by itself at the end of the input.
+An answer takes a number only when nothing else prevents its promise. When no number is left, nothing is heard and nothing is promised. A refrain that waits for what it hears therefore stops by itself at the end of the input.
 
 ### The end
 
@@ -145,7 +145,9 @@ The poem ends when no promise is left and only silence remains. A poem with an u
 
 ## Order
 
-Verses can be rearranged within a stanza, and stanzas within a poem, without changing which names are spoken or when. The poet is free to arrange them for the ear. The order of the text matters in two places only: among promises made in the same breath, earlier verses write first and hear first.
+The poet is free to arrange a poem for the ear. Verses can be rearranged within a stanza, and stanzas within a poem, and the same names are still spoken in the same breaths.
+
+The order of the text matters only among promises made in the same breath, and only in two ways. Earlier verses write first. Earlier verses also [hear](#hearing) first, so exchanging two different answers that listen in the same breath exchanges their numbers, and the poem may go another way. If the input ends between them, the later one hears nothing.
 
 ## Ways of saying things
 

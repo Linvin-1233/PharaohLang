@@ -50,7 +50,7 @@ Night falls in breath 101 and breaks the promise of the next sunrise, which was 
 如圆满的沉默，
 
 **第 10 行**　𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓏞𓁟𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓍹𓇳𓍺<br>
-日出之后，托特记下日与日之间的沉默。每次日出写下一个数。
+日出之后，托特记下日与日之间的沉默。从第二次日出起，每次写下一个数。
 
 **第 12 行**　𓇋𓅱𓆑𓊪𓅱<br>
 至此而终。

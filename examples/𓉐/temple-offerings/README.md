@@ -23,7 +23,7 @@ The poem hears each offering once. It keeps two possible totals for the current 
 | Leave | door 𓉿, setting aside 𓎝 | The larger of the two previous totals. Both arrive as 𓎝 and the later arrival is the one remembered. |
 | Take | hall 𓉐, stairs 𓊍, offering 𓊵 | The previous leave total, then this offering, one silence after the other |
 
-The silence of front 𓄂 and back 𓄖 counts the altars that remain. When both fall in one breath none are left, night comes, and the two totals arrive once more as 𓎟. The later arrival is the answer.
+The silence of front 𓄂 and back 𓄖 counts the altars still to come after the current one. When both fall in one breath none are left, night comes, and the two totals arrive once more as 𓎟. The later arrival is the answer.
 
 [All examples](../../../.docs/examples.md) · [Ways of saying things](../../../.docs/language.md#ways-of-saying-things)
 
