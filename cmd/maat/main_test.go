@@ -25,18 +25,27 @@ func TestCommandLine(t *testing.T) {
 }
 
 func TestCheckMode(t *testing.T) {
-	// Running this program would require input.
 	file := filepath.Join(t.TempDir(), "𓂀.maat")
-	source := `𓆓𓂧𓏏𓐍𓆑𓏏𓋴𓊪𓂋𓏏𓂻𓂋𓅱𓋴𓐍𓏏𓉗𓈖𓏏𓐙𓂝𓏏𓏭𓁦𓁦
-𓆓𓂧𓌃𓇋𓈖𓏌𓅱𓀀
-𓇋𓈖𓆓𓁷𓎡𓊹𓉻𓎟𓐙𓂝𓏏𓏭𓁦𓁦
-𓇋𓅱𓀀𓂋𓐍𓎡𓅱𓇋𓂋𓈖𓎡
-𓋴𓆓𓅓𓀀𓎛𓋴𓃀𓈖𓁚
-𓂜𓈖𓅓𓎛𓀀𓅓𓏏𓐍𓈖𓍝
-𓇋𓅱𓀀𓃂𓎡𓅱𓇋𓊗𓏽`
+	source := `𓄂𓏏𓂝𓅓𓍹𓀀𓍺
+𓏇𓇋𓎼𓂋𓀁𓄔𓅓𓈖𓀀
+𓎼𓂋𓀁𓈖𓍹𓀀𓍺𓏞𓁟𓎼𓂋𓀁
+𓇋𓅱𓆑𓊪𓅱`
 	if err := os.WriteFile(file, []byte(source), 0600); err != nil {
 		t.Fatal(err)
 	}
+	// Reciting this poem would read the invalid number and fail.
+	input, writer, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer input.Close()
+	defer writer.Close()
+	if _, err := writer.WriteString("not-a-number\n"); err != nil {
+		t.Fatal(err)
+	}
+	old := os.Stdin
+	os.Stdin = input
+	defer func() { os.Stdin = old }()
 	if err := run([]string{"--check", file}); err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +53,7 @@ func TestCheckMode(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, args := range [][]string{{file}, {"--check", file}} {
-		if err := run(args); err == nil || !strings.HasPrefix(err.Error(), "1:1 Expected the title") {
+		if err := run(args); err == nil || !strings.HasPrefix(err.Error(), "1:1 expected the opening") {
 			t.Errorf("run(%q) returned %v", args, err)
 		}
 	}

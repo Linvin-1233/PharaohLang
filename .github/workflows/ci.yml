@@ -61,7 +61,7 @@ jobs:
           "$executable" --check "$example" > "$RUNNER_TEMP/maat-check.txt"
           test ! -s "$RUNNER_TEMP/maat-check.txt"
           "$executable" "$example" > "$RUNNER_TEMP/maat-actual.txt"
-          printf '𓏺' > "$RUNNER_TEMP/maat-expected.txt"
+          printf '𓋹𓍑𓋴\n' > "$RUNNER_TEMP/maat-expected.txt"
           cmp "$RUNNER_TEMP/maat-expected.txt" "$RUNNER_TEMP/maat-actual.txt"
       - name: Upload native build
         if: matrix.go == 'stable'
