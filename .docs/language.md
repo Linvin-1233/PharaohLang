@@ -154,7 +154,7 @@ A feather takes a number only when nothing else keeps its weighing from beginnin
 
 ### The end
 
-The poem ends when nothing is left on the scales and only silence remains. A poem with an unbroken refrain never ends.
+The poem ends when the recitation is over, nothing is left on the scales and only silence remains. A poem with an unbroken refrain never ends.
 
 ## Order
 

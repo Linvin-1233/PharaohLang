@@ -26,7 +26,7 @@ In 𓅣𓅞.maat the heron rests for two breaths between calls and the ibis for 
 
 In 𓊡.maat the silence of ripple and fish is one less than the first number, and the silence of reed and frog is one less than the second. A bird that keeps such a silence calls every 6 or every 8 breaths. Both leave on the same wind. When they meet, Thoth writes the silence since the frog and night quiets them.
 
-Both numbers must be at least 1. A bird with a pause of zero never takes wing, and the other one calls for it forever.
+Both numbers must be at least 1. If one of them is 0, its bird never takes wing and the other one calls for it forever.
 
 [All examples](../../../.docs/examples.md) · [Hearing](../../../.docs/language.md#hearing)
 
