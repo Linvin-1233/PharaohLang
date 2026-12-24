@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-Ma'at is now a language of names, breaths and silences. Programs written for
-earlier versions are incompatible with the [redesigned language](language.md).
+Ma'at is now a language of names, breaths and silences. Its words still come from
+spell 125 of the Book of the Dead, but what they compute is new. Programs written
+for earlier versions are incompatible with the [redesigned language](language.md).
 The bit tape, registers, file calls, text and TCP streams, and language test
 suites have been removed. [v0.1.0-alpha.1] is the last release with those features.
 

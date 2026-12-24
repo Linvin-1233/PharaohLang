@@ -15,17 +15,19 @@ adding `maat` to your PATH or downloading a tagged release.
 
 ## First poem
 
-The [first poem](../examples/𓉐/basics/README.md) speaks the eye in breath 0.
-The stanza says that Thoth writes a blessing after a silence of zero breaths:
-he writes in breath 1.
+The [first poem](../examples/𓉐/basics/README.md) opens with the title that every
+poem shares, then speaks the eye in breath 0. The heart lays a silence of zero
+breaths on the scales. The feather keeps the same silence after the eye, so
+Thoth writes a blessing in breath 1.
 
 ```text
-𓄂𓏏𓂝𓅓𓍹𓂀𓍺
+𓆓𓂧𓏏𓐍𓆑𓏏𓋴𓊪𓂋𓏏𓂻𓂋𓅱𓋴𓐍𓏏𓉗𓈖𓏏𓐙𓂝𓏏𓏭𓁦𓁦
+𓆓𓂧𓌃𓇋𓈖𓍹𓂀𓍺
 
-𓏇𓇋𓎼𓂋𓀁𓈖𓄤
-𓎼𓂋𓀁𓈖𓍹𓂀𓍺𓏞𓁟𓂋𓆓𓂧𓋹𓍑𓋴
+𓄣𓎼𓂋𓀁𓈖𓄤
+𓆄𓎼𓂋𓀁𓈖𓍹𓂀𓍺𓏞𓁟𓂋𓆓𓂧𓋹𓍑𓋴
 
-𓇋𓅱𓆑𓊪𓅱
+𓇋𓅱𓀀𓃂𓎡𓅱𓇋𓊗𓏽
 ```
 
 The output is `𓋹𓍑𓋴` followed by a newline. In a copy, replace the signs
@@ -36,10 +38,11 @@ make the silence three breaths long.
 
 Save the source as UTF-8 without a byte order mark. Use a hieroglyphic file
 stem and the `.maat` extension. Write one verse per line with no spaces.
-A poem begins with an [opening](language.md#opening), continues with stanzas
-and ends with a [colophon](language.md#structure). A stanza begins with a
-[likeness](language.md#likeness) followed by one or more
-[answers](language.md#answers). Blank lines may separate stanzas.
+A poem begins with the [title](language.md#structure) and the
+[recitation](language.md#recitation), continues with stanzas and ends with the
+declaration of purity. A stanza begins with a [heart](language.md#hearts)
+followed by one or more [feathers](language.md#feathers). Blank lines may
+separate stanzas.
 
 Keep local experiments outside `examples/` so changes leave the examples
 used by the tests intact. See the [example poems](examples.md) for more ways

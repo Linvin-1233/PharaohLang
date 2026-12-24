@@ -1,10 +1,12 @@
 # Ma'at (PharaohLang)
 
-Ma'at is a Turing-complete programming language written as poems in Egyptian hieroglyphs. Names are spoken breath by breath, and numbers are the silences between them. A program has one kind of sentence, which says that one silence is like another:
+Ma'at is a Turing-complete programming language written as poems in Egyptian hieroglyphs, in the words of spell 125 of the *Book of the Dead*, the judgement in the Hall of the Two Truths.
+
+Names are spoken breath by breath, and numbers are the silences between them. Each stanza is a pair of scales. The heart is a silence that has been heard, and the feather is a silence that must weigh the same:
 
 ```text
-𓏇𓇋𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓍹𓇳𓍺𓍹𓇳𓍺    Like the silence of sun, sun, sun
-𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓍹𓇳𓍺         is the silence of sun, sun.
+𓄣𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓍹𓇳𓍺𓍹𓇳𓍺    The heart: the silence of sun, sun, sun
+𓆄𓎼𓂋𓀁𓈖𓍹𓇳𓍺𓍹𓇳𓍺         The feather: the silence of sun, sun
 ```
 
 The next sunrise waits as long as the last two silences together, so the silences are the [Fibonacci numbers](examples/𓉐/fibonacci/README.md).
