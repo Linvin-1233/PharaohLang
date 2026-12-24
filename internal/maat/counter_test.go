@@ -113,7 +113,7 @@ func translate(machine []instruction, initial []int) string {
 }
 
 func TestCounterMachines(t *testing.T) {
-	check := func(machine []instruction, initial, want []int) {
+	check := func(t *testing.T, machine []instruction, initial, want []int) {
 		t.Helper()
 		lines := strings.Split(strings.TrimSuffix(recite(t, translate(machine, initial), ""), "\n"), "\n")
 		if len(lines) != 1 {
@@ -146,7 +146,7 @@ func TestCounterMachines(t *testing.T) {
 		if steps < 3000 || !reflect.DeepEqual(want, []int{0, 29, 23 * 29, 0}) {
 			t.Fatalf("multiplication reference: %v after %d instructions", want, steps)
 		}
-		check(machine, initial, want)
+		check(t, machine, initial, want)
 	})
 	t.Run("random", func(t *testing.T) {
 		rng := rand.New(rand.NewSource(17))
@@ -166,7 +166,7 @@ func TestCounterMachines(t *testing.T) {
 				}
 			}
 			if want, _ := simulate(machine, initial, 500); want != nil {
-				check(machine, initial, want)
+				check(t, machine, initial, want)
 				halted++
 			}
 		}

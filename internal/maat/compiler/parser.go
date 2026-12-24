@@ -67,10 +67,10 @@ func parse(source string) (*Program, error) {
 		return nil, err
 	}
 	if len(program.Opening) == 0 {
-		return nil, Position{1, 1}.Errorf("expected the opening")
+		return nil, Position{1, 1}.Errorf("expected the opening 𓄂𓏏𓂝𓅓 as the first verse")
 	}
 	if !closed {
-		return nil, Position{lineNumber, 1}.Errorf("the poem is missing its colophon")
+		return nil, Position{lineNumber, 1}.Errorf("the poem is missing its colophon 𓇋𓅱𓆑𓊪𓅱")
 	}
 	return &program, nil
 }
@@ -138,14 +138,14 @@ func (p *verse) numeral() (*big.Int, error) {
 	}
 	value, ok := ParseNumeral(tok.text)
 	if !ok {
-		return nil, tok.pos.Errorf("the numeral is not in its canonical form")
+		return nil, tok.pos.Errorf("a numeral has one sign for each decimal place, largest first; three is 𓏼, not 𓏺𓏺𓏺")
 	}
 	return value, nil
 }
 
 func (p *verse) opening() ([]Chord, error) {
 	if !p.take(openingWord) {
-		return nil, p.current().pos.Errorf("expected the opening as the first verse")
+		return nil, p.current().pos.Errorf("expected the opening 𓄂𓏏𓂝𓅓 as the first verse")
 	}
 	var chords []Chord
 	var gap *big.Int
