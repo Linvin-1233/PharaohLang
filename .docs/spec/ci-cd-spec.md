@@ -27,7 +27,7 @@ go build -o dist/ ./cmd/maat
 ./dist/maat examples/𓉐/basics/𓂀.maat
 ```
 
-The formatting gate fails if `gofmt -l` reports any files. On Windows, use `./dist/maat.exe`. The check command must succeed silently; execution must print `𓏺` without a trailing newline.
+The formatting gate fails if `gofmt -l` reports any files. On Windows, use `./dist/maat.exe`. The check command must succeed silently; execution must print `𓋹𓍑𓋴` followed by a newline.
 
 ## Pipeline contract
 

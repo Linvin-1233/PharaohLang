@@ -1,11 +1,10 @@
-package examples_test
+package examples
 
 import (
 	"bytes"
-	"io"
-	"os"
-	"path"
-	"path/filepath"
+	"fmt"
+	"math/rand"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -14,209 +13,169 @@ import (
 	"maat/internal/maat/compiler"
 )
 
-func execute(t *testing.T, source, input string) string {
-	t.Helper()
-	program, err := maat.Compile(source)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var out bytes.Buffer
-	if err := maat.Interpret(program, strings.NewReader(input), &out); err != nil {
-		t.Fatal(err)
-	}
-	return out.String()
-}
-
-func unary(values ...int) string {
-	var out strings.Builder
-	for _, value := range values {
-		out.WriteString(strings.Repeat("𓏺", value) + "𓂜")
-	}
-	return out.String()
-}
-
-const exampleRoot = "𓉐/"
-
-func exampleFiles(t testing.TB) []string {
-	t.Helper()
-	files, err := filepath.Glob(exampleRoot + "*/*.maat")
-	if err != nil || len(files) == 0 {
-		t.Fatal("cannot load example files", err)
-	}
-	return files
-}
-
-func TestExampleSuites(t *testing.T) {
-	for _, file := range exampleFiles(t) {
-		program, err := maat.CompileFile(file)
-		if err != nil {
-			t.Fatalf("%s: %v", file, err)
-		}
-		if program[0].Op != compiler.TestSubject {
-			continue
-		}
-		t.Run(filepath.Base(file), func(t *testing.T) {
-			var report strings.Builder
-			err := maat.Interpret(program, nil, &report)
-			t.Log(report.String())
+func TestExamplePoems(t *testing.T) {
+	for _, example := range []struct {
+		file string
+		test func(*testing.T, func(...int) string)
+	}{
+		{"basics/𓂀", func(t *testing.T, run func(...int) string) {
+			if got := run(); got != "𓋹𓍑𓋴\n" {
+				t.Fatalf("blessing = %q", got)
+			}
+		}},
+		{"fibonacci/𓇳", func(t *testing.T, run func(...int) string) {
+			check(t, run(), nil, []int{0, 1, 1, 2, 3, 5, 8, 13, 21, 34}, separate)
+		}},
+		{"two-birds/𓅣𓅞", func(t *testing.T, run func(...int) string) {
+			lines := strings.Split(run(), "\n")
+			if len(lines) != 31 || lines[30] != "" {
+				t.Fatalf("expected thirty lines with final LF, got %q", lines)
+			}
+			for i, line := range lines[:30] {
+				n := i + 1
+				var signs string
+				if n%3 == 0 {
+					signs += "𓅣"
+				}
+				if n%5 == 0 {
+					signs += "𓅞"
+				}
+				if signs != "" {
+					if line != signs {
+						t.Fatalf("sunrise %d: got %q, want %q", n, line, signs)
+					}
+				} else {
+					check(t, line+"\n", []int{n}, []int{n}, separate)
+				}
+			}
+		}},
+		{"two-birds/𓊡", func(t *testing.T, run func(...int) string) {
+			for a := 1; a <= 12; a++ {
+				for b := 1; b <= 12; b++ {
+					n := 1
+					for n%a != 0 || n%b != 0 {
+						n++
+					}
+					check(t, run(a, b), []int{a, b}, []int{n}, separate)
+				}
+			}
+		}},
+		{"primes/𓈗", func(t *testing.T, run func(...int) string) {
+			for bound := 0; bound <= 60; bound++ {
+				var want []int
+				for n := 2; n <= bound; n++ {
+					divisors := 0
+					for d := 1; d <= n; d++ {
+						if n%d == 0 {
+							divisors++
+						}
+					}
+					if divisors == 2 {
+						want = append(want, n)
+					}
+				}
+				check(t, run(bound), []int{bound}, want, separate)
+			}
+		}},
+		{"temple-offerings/𓊵", func(t *testing.T, run func(...int) string) {
+			rng := rand.New(rand.NewSource(9))
+			for trial := 0; trial < 100; trial++ {
+				values := make([]int, trial%11)
+				for i := range values {
+					values[i] = rng.Intn(32)
+				}
+				best := 0
+				for subset := 0; subset < 1<<len(values); subset++ {
+					if subset&(subset>>1) != 0 {
+						continue
+					}
+					sum := 0
+					for i, value := range values {
+						if subset&(1<<i) != 0 {
+							sum += value
+						}
+					}
+					best = max(best, sum)
+				}
+				input := append([]int{len(values)}, values...)
+				check(t, run(input...), input, []int{best}, separate)
+			}
+		}},
+		{"sorting/𓍝", func(t *testing.T, run func(...int) string) {
+			rng := rand.New(rand.NewSource(10))
+			for trial := 0; trial < 150; trial++ {
+				values := make([]int, trial%7)
+				for i := range values {
+					values[i] = rng.Intn(8)
+				}
+				var want []int
+				for n := 0; n <= 7; n++ {
+					for _, value := range values {
+						if value == n {
+							want = append(want, n)
+						}
+					}
+				}
+				check(t, run(values...), values, want, groupEqual)
+			}
+		}},
+	} {
+		t.Run(example.file, func(t *testing.T) {
+			program, err := maat.CompileFile("𓉐/" + example.file + ".maat")
 			if err != nil {
 				t.Fatal(err)
 			}
+			example.test(t, func(values ...int) string {
+				t.Helper()
+				var input strings.Builder
+				for _, n := range values {
+					fmt.Fprintln(&input, strconv.Itoa(n))
+				}
+				var output bytes.Buffer
+				if err := maat.Interpret(program, strings.NewReader(input.String()), &output); err != nil {
+					t.Fatal(err)
+				}
+				return output.String()
+			})
 		})
 	}
 }
 
-func readExample(t testing.TB, name string) string {
+type lineBreaks bool
+
+const (
+	separate   lineBreaks = false
+	groupEqual lineBreaks = true
+)
+
+func check(t *testing.T, output string, input, want []int, group lineBreaks) {
 	t.Helper()
-	data, err := os.ReadFile(exampleRoot + name + ".maat")
-	if err != nil {
-		t.Fatal(err)
+	var got []int
+	for _, word := range strings.Fields(output) {
+		n, ok := compiler.ParseNumeral(word)
+		if !ok || !n.IsInt64() {
+			t.Fatalf("input %v: invalid numeral %q", input, word)
+		}
+		got = append(got, int(n.Int64()))
 	}
-	return string(data)
-}
-
-func TestExamples(t *testing.T) {
-	sorted := unary(0, 1, 2, 2, 4, 5)
-	fib := unary(0, 1, 1, 2, 3, 5, 8, 13, 21, 34)
-	for file, want := range map[string]string{
-		"basics/𓂀":           "𓏺",
-		"loops/𓍯":            "𓏺𓏺𓂜",
-		"loops/𓃀𓏏":           "𓏺𓏺𓂜𓂜",
-		"bubble-sort/𓈗":      sorted,
-		"bubble-sort/𓍝":      sorted,
-		"bubble-sort/𓍝𓆄":     sorted,
-		"fibonacci/𓆣":        fib,
-		"fibonacci/𓆣𓁟":       fib,
-		"temple-offerings/𓊵": "11\n",
-	} {
-		if got := execute(t, readExample(t, file), "6\r\n5 1 4 2 0 2"); got != want {
-			t.Errorf("%s: got %q, want %q", file, got, want)
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("input %v: got %v, want %v", input, got, want)
+	}
+	var gaps strings.Builder
+	for i, n := range want {
+		if group && i+1 < len(want) && n == want[i+1] {
+			gaps.WriteByte(' ')
+		} else {
+			gaps.WriteByte('\n')
 		}
 	}
-}
-
-func TestSinglePass(t *testing.T) {
-	source := strings.ReplaceAll(readExample(t, "bubble-sort/𓍝𓆄"), "\r\n", "\n")
-	source = strings.Replace(source, "𓇋𓂋𓈙𓃀𓊵𓅱𓎛𓅓𓌃\n", "", 1)
-	if got := execute(t, source, ""); got != unary(1, 4, 2, 0, 2, 5) {
-		t.Fatalf("unexpected single pass output %q", got)
-	}
-}
-
-func TestTempleOfferings(t *testing.T) {
-	program, err := maat.Compile(readExample(t, "temple-offerings/𓊵"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Compare every sequence of up to seven altars against all nonadjacent selections.
-	var check func([]int)
-	check = func(values []int) {
-		best := 0
-		for mask := 0; mask < 1<<len(values); mask++ {
-			if mask&(mask>>1) != 0 {
-				continue
-			}
-			total := 0
-			for i, value := range values {
-				if mask&(1<<i) != 0 {
-					total += value
-				}
-			}
-			best = max(best, total)
-		}
-		input := strconv.Itoa(len(values))
-		for _, value := range values {
-			input += " " + strconv.Itoa(value)
-		}
-		var out strings.Builder
-		if err := maat.Interpret(program, strings.NewReader(input), &out); err != nil || out.String() != strconv.Itoa(best)+"\n" {
-			t.Fatalf("input %q: got %q, error %v, want %d", input, out.String(), err, best)
-		}
-		if len(values) < 7 {
-			for value := range 3 {
-				check(append(values, value))
-			}
+	var actualGaps strings.Builder
+	for _, r := range output {
+		if r == ' ' || r == '\n' {
+			actualGaps.WriteRune(r)
 		}
 	}
-	check(nil)
-}
-
-func TestFileCalls(t *testing.T) {
-	program, err := maat.CompileFile(exampleRoot + "modules/𓂀𓏽.maat")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var output strings.Builder
-	if err := maat.Interpret(program, strings.NewReader("6"), &output); err != nil || output.String() != "24\n" {
-		t.Fatalf("nested calls: %q, %v", output.String(), err)
-	}
-}
-
-func BenchmarkCompileExamples(b *testing.B) {
-	var sources []string
-	for _, file := range exampleFiles(b) {
-		data, err := os.ReadFile(file)
-		if err != nil {
-			b.Fatal(err)
-		}
-		sources = append(sources, string(data))
-	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		for _, source := range sources {
-			if _, err := maat.Compile(source); err != nil {
-				b.Fatal(err)
-			}
-		}
-	}
-}
-
-func BenchmarkInterpret(b *testing.B) {
-	run := func(name string, program maat.Program, input string) {
-		b.Run(name, func(b *testing.B) {
-			for i := 0; i < b.N; i++ {
-				if err := maat.Interpret(program, strings.NewReader(input), io.Discard); err != nil {
-					b.Fatal(err)
-				}
-			}
-		})
-	}
-
-	var values strings.Builder
-	values.WriteString("10000\n")
-	for i := 0; i < 10000; i++ {
-		values.WriteString(strconv.Itoa(i%17) + " ")
-	}
-	for _, file := range []string{"bubble-sort/𓈗", "bubble-sort/𓍝", "bubble-sort/𓍝𓆄", "temple-offerings/𓊵"} {
-		program, err := maat.Compile(readExample(b, file))
-		if err != nil {
-			b.Fatal(err)
-		}
-		input := ""
-		if file == "temple-offerings/𓊵" {
-			input = values.String()
-		}
-		run(path.Base(file), program, input)
-	}
-}
-
-func BenchmarkSortOutput(b *testing.B) {
-	var want string
-	for _, v := range []int{0, 1, 2, 2, 4, 5} {
-		want += strings.Repeat("𓏺", v) + "𓂜"
-	}
-	for _, file := range []string{"𓈗", "𓍝", "𓍝𓆄"} {
-		program, err := maat.Compile(readExample(b, "bubble-sort/"+file))
-		if err != nil {
-			b.Fatal(err)
-		}
-		b.Run(file, func(b *testing.B) {
-			for i := 0; i < b.N; i++ {
-				var out strings.Builder
-				if err := maat.Interpret(program, nil, &out); err != nil || out.String() != want {
-					b.Fatalf("bad output %q, err %v", out.String(), err)
-				}
-			}
-		})
+	if actualGaps.String() != gaps.String() {
+		t.Fatalf("input %v: unexpected grouping or final LF in %q", input, output)
 	}
 }

@@ -2,6 +2,8 @@
 
 The `maat` executable contains both the compiler and interpreter. `maat --check <file.maat>` validates a program; `maat <file.maat>` validates and executes it. Prebuilt executables need neither Go nor a C compiler.
 
+The published release, `v0.1.0-alpha.1`, contains the earlier language and cannot run the poems described in this documentation. The [redesigned language](language.md) is not part of a release yet. To use it, [install from source](#install-from-source).
+
 ## Command-line installation
 
 The installers detect the OS/CPU, download the selected version, verify its archive against `checksums.txt`, and install for the current user without administrator privileges. They do not install for other users. Always select an explicit published tag, including the `v` prefix; prereleases work without a Latest release.
@@ -138,14 +140,14 @@ Use the local command shown above: the current module path is `maat`, not `githu
 
 ## Verify, upgrade and uninstall
 
-From a repository checkout, verify installation with:
+From a repository checkout that matches the installed version, verify installation with:
 
 ```sh
 maat --check examples/𓉐/basics/𓂀.maat
 maat examples/𓉐/basics/𓂀.maat
 ```
 
-The first command succeeds silently; the second prints `𓏺` without a trailing newline. The CLI has no `--version` option; retain the downloaded tag name, or use `go version -m /path/to/maat` if Go is installed to inspect embedded build information.
+The first command succeeds silently; the second prints `𓋹𓍑𓋴` followed by a newline for the version described here. The CLI has no `--version` option; retain the downloaded tag name, or use `go version -m /path/to/maat` if Go is installed to inspect embedded build information.
 
 To upgrade, stop running Ma'at processes, download and verify the new release, and replace the executable in the same directory. To roll back, reinstall a previous release. For source installations, check out the desired tag in a clean checkout and run `go install ./cmd/maat` again.
 

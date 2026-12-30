@@ -1,71 +1,63 @@
 package compiler
 
-// Register identifies a deity. Zero denotes a literal operand.
-type Register uint8
-
-var names = [...]string{"", "𓁚", "𓁟", "𓁠", "𓁢", "𓁣", "𓁥", "𓁦", "𓁩"}
-
-func (r Register) String() string {
-	if r >= SwapCounter {
-		return ""
-	}
-	return names[r]
-}
-
-// SwapCounter is the scratch register reserved for processions.
-const SwapCounter Register = Register(len(names))
-
-type Operation uint8
-
-const (
-	Left Operation = iota
-	Right
-	Flip
-	Emit
-	Loop
-	Add
-	Decrement
-	PrintUnary
-	ReadInteger
-	WriteInteger
-	Swap
-	AssertAtMost
-	IfGreater
-	WhilePositive
-	Call
-	ServeTCP
-	BindStream
-	AcceptStream
-	SetDeadline
-	DispatchStream
-	ReleaseStream
-	ReadLine
-	ReadBytes
-	WriteLiteral
-	WriteText
-	SplitText
-	LowerText
-	TrimText
-	IfEqual
-	IfDifferent
-	IfPrefix
-	IfInvalidNumber
-	Stop
-	TestSubject
-	CaseInput
-	ExpectOutput
+import (
+	"fmt"
+	"math/big"
 )
 
-// Program is the syntax tree for a source file or a nested block.
-type Program []Statement
+type Position struct {
+	Line, Column int
+}
 
-// Statement keeps a file reference in Text. The loader fills Body after
-// compiling the referenced file. Ordinary blocks already have a Body.
-type Statement struct {
-	Op            Operation
-	Target, Other Register
-	Amount        int64
-	Line          int
-	Body          Program
-	Text          string
+func (p Position) Errorf(format string, args ...any) error {
+	return fmt.Errorf("%d:%d %s", p.Line, p.Column, fmt.Sprintf(format, args...))
+}
+
+type Name struct {
+	Text string
+	Pos  Position
+}
+
+// Program is the validated syntax tree. Recitation treats it as immutable.
+type Program struct {
+	Recitation []Chord
+	Stanzas    []Stanza
+}
+
+type Chord struct {
+	Names   []Name
+	Silence *big.Int // nil if no numeral precedes the chord
+}
+
+type Stanza struct {
+	Heart    Heart
+	Feathers []Feather
+}
+
+// A heart without a numeral or phrase hears a number from the listener.
+type Heart struct {
+	Numeral *big.Int
+	Phrase  []Name
+	Pos     Position
+}
+
+type Feather struct {
+	Call, Denied []Name
+	Answer       Answer
+	Pos          Position
+}
+
+type AnswerKind int
+
+const (
+	Speak AnswerKind = iota
+	WriteSilence
+	WritePhrase
+	WriteSigns
+)
+
+type Answer struct {
+	Kind  AnswerKind
+	Names []Name // a chord to speak or a phrase to measure
+	Signs string
 }

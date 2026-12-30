@@ -6,281 +6,176 @@ import (
 	"io"
 	"math/big"
 	"strings"
-	"unicode"
 
 	"maat/internal/maat/compiler"
 )
 
-type registers [compiler.SwapCounter + 1]*big.Int
-
-// A countdown is safe to fold only when the addend is constant throughout.
-func (r *registers) countdown(counter compiler.Register, body Program) bool {
-	if len(body) < 1 || len(body) > 2 {
-		return false
-	}
-	dec := body[0]
-	var inc compiler.Statement
-	if len(body) == 2 {
-		inc = body[1]
-		if inc.Op == compiler.Decrement {
-			dec, inc = inc, dec
-		}
-	}
-	if dec.Op != compiler.Decrement || dec.Target != counter {
-		return false
-	}
-	if len(body) == 2 {
-		if inc.Op != compiler.Add || inc.Target == counter || inc.Other == counter || inc.Other == inc.Target {
-			return false
-		}
-		step := big.NewInt(inc.Amount)
-		if inc.Other != 0 {
-			step = r[inc.Other]
-		}
-		var total big.Int
-		total.Mul(r[counter], step)
-		r[inc.Target].Add(r[inc.Target], &total)
-	}
-	r[counter].SetInt64(0)
-	return true
+type rule struct {
+	feather     compiler.Feather
+	numeral     *big.Int
+	heartPhrase *phrase
+	written     *phrase
 }
 
 func Interpret(program Program, input io.Reader, output io.Writer) error {
-	if len(program) > 0 && program[0].Op == compiler.TestSubject {
-		return runSuite(program, output)
+	pending := schedule{waiting: make(map[string]map[*weighing]struct{})}
+	var recitationDue *big.Int
+	recitation := program.Recitation
+	if len(recitation) != 0 {
+		recitationDue = new(big.Int)
 	}
-	if len(program) > 0 && program[0].Op == compiler.ServeTCP {
-		host := socketHost{port: program[0].Amount, body: program[1:]}
-		return host.serve(program[0].Body, output)
-	}
-	return executeProgram(program, input, output, 0)
-}
 
-func executeProgram(program Program, input io.Reader, output io.Writer, budget int64) error {
-	return runProgram(program, input, output, budget, nil)
-}
-
-func runProgram(program Program, input io.Reader, output io.Writer, budget int64, host *socketHost) (err error) {
-	// Keep using existing caller buffers even when the pooled buffer is larger.
-	out, _ := output.(*bufio.Writer)
-	pooled := out == nil || out.Size() < minOutputSize
-	if pooled {
-		out = outputBuffers.Get().(*bufio.Writer)
-		out.Reset(output)
-	}
-	var in numberReader
-	defer func() {
-		if in.reader != nil {
-			in.release()
+	var rules []rule
+	var phrases []*phrase
+	for _, stanza := range program.Stanzas {
+		heartPhrase := newPhrase(stanza.Heart.Phrase)
+		if heartPhrase != nil {
+			phrases = append(phrases, heartPhrase)
 		}
-		if flushErr := out.Flush(); err == nil {
-			err = flushErr
-		}
-		if pooled {
-			out.Reset(io.Discard)
-			outputBuffers.Put(out)
-		}
-	}()
-	// Keep the values together and swap pointers, never copies of big.Int.
-	var values [compiler.SwapCounter + 1]big.Int
-	var regs registers
-	for i := range regs {
-		regs[i] = &values[i]
-	}
-	var texts [compiler.SwapCounter]string
-	var steps int64
-	one := big.NewInt(1)
-	var bits tape
-
-	type frame struct {
-		body  Program
-		index int
-		name  string // Only the outer frame of a called file has a name.
-	}
-	// Shallow programs need no heap growth. append still supports deep loops.
-	parents := make([]frame, 0, 8)
-	current := frame{body: program}
-	leaveBlocks := func() {
-		for current.name == "" && len(parents) > 0 {
-			current = parents[len(parents)-1]
-			parents = parents[:len(parents)-1]
+		for _, feather := range stanza.Feathers {
+			var written *phrase
+			if feather.Answer.Kind == compiler.WritePhrase {
+				written = newPhrase(feather.Answer.Names)
+				phrases = append(phrases, written)
+			}
+			rules = append(rules, rule{feather, stanza.Heart.Numeral, heartPhrase, written})
 		}
 	}
-	defer func() {
-		if err != nil {
-			leaveBlocks()
-			if current.name != "" {
-				err = fmt.Errorf("%s.maat: %w", current.name, err)
+	words := bufio.NewScanner(input)
+	words.Split(bufio.ScanWords)
+	// Grow the buffer as a word needs, without a practical limit on a word or the whitespace before it.
+	words.Buffer(make([]byte, 4096), int(^uint(0)>>1))
+	listener := listener{scanner: words}
+	names := make(map[string]bool)
+	for recitationDue != nil || pending.queue.Len() != 0 {
+		now := recitationDue
+		if pending.queue.Len() != 0 && (now == nil || pending.queue[0].due.Cmp(now) < 0) {
+			now = pending.queue[0].due
+		}
+		clear(names)
+		if err := deliver(&pending, now, names, output); err != nil {
+			return err
+		}
+		if now == recitationDue {
+			for _, name := range recitation[0].Names {
+				names[name.Text] = true
+			}
+			recitation = recitation[1:]
+			recitationDue = nil
+			if len(recitation) != 0 {
+				recitationDue = new(big.Int).Add(now, nextBreath)
+				if gap := recitation[0].Silence; gap != nil {
+					recitationDue.Add(recitationDue, gap)
+				}
 			}
 		}
-	}()
-	for {
-		if current.index == len(current.body) {
-			if len(parents) == 0 {
-				return nil
-			}
-			current = parents[len(parents)-1]
-			parents = parents[:len(parents)-1]
+		if len(names) == 0 {
 			continue
 		}
-
-		s := &current.body[current.index]
-		if budget > 0 {
-			steps++
-			if steps > budget {
-				return fmt.Errorf("%d:1 Instruction limit exceeded", s.Line)
-			}
+		pending.applyDenials(names)
+		for _, phrase := range phrases {
+			phrase.hear(now, names)
 		}
-		current.index++
-		a, b := regs[s.Target], regs[s.Other]
-		switch s.Op {
-		case compiler.Call:
-			if s.Body == nil {
-				return fmt.Errorf("%d:1 Use CompileFile to resolve %s.maat", s.Line, s.Text)
-			}
-			parents = append(parents, current)
-			current = frame{body: s.Body, name: s.Text}
-		case compiler.BindStream, compiler.AcceptStream, compiler.SetDeadline, compiler.DispatchStream, compiler.ReleaseStream:
-			if host == nil {
-				return fmt.Errorf("%d:1 Socket operation requires a listener", s.Line)
-			}
-			switch s.Op {
-			case compiler.BindStream:
-				texts[s.Target], err = host.bind()
-			case compiler.AcceptStream:
-				if err = out.Flush(); err == nil {
-					err = host.accept(a)
-				}
-			case compiler.SetDeadline:
-				err = host.deadline(a)
-			case compiler.DispatchStream:
-				err = host.dispatch(a, b)
-			case compiler.ReleaseStream:
-				host.release()
-			}
+		for order, rule := range rules {
+			weighing, err := rule.startWeighing(now, order, names, &listener)
 			if err != nil {
-				return fmt.Errorf("%d:1 %w", s.Line, err)
-			}
-		case compiler.ReadInteger, compiler.ReadBytes, compiler.ReadLine:
-			if in.reader == nil {
-				in = newNumberReader(interactiveReader{input, out})
-			}
-			if s.Op == compiler.ReadInteger {
-				if err := in.readNumber(a, s.Line); err != nil {
-					return err
-				}
-				continue
-			}
-			var count *big.Int
-			if s.Op == compiler.ReadBytes {
-				count = b
-			}
-			value, err := in.readText(count)
-			if err != nil {
-				return fmt.Errorf("%d:1 Cannot read text: %w", s.Line, err)
-			}
-			texts[s.Target] = value
-		case compiler.WriteLiteral, compiler.WriteText:
-			value := s.Text
-			if s.Op == compiler.WriteText {
-				value = texts[s.Target]
-			}
-			if _, err := out.WriteString(value); err != nil {
 				return err
 			}
-		case compiler.SplitText:
-			value := texts[s.Target]
-			if s.Text != "" {
-				texts[s.Other], texts[s.Target], _ = strings.Cut(value, s.Text)
-			} else {
-				value = strings.TrimSpace(value)
-				i := strings.IndexFunc(value, unicode.IsSpace)
-				if i < 0 {
-					i = len(value)
-				}
-				texts[s.Other], texts[s.Target] = value[:i], strings.TrimSpace(value[i:])
-			}
-		case compiler.LowerText:
-			texts[s.Target] = strings.ToLower(texts[s.Target])
-		case compiler.TrimText:
-			texts[s.Target] = strings.TrimSpace(texts[s.Target])
-		case compiler.Stop:
-			// Leave all blocks in this file, preserving the caller's frame.
-			leaveBlocks()
-			current.index = len(current.body)
-		case compiler.WriteInteger:
-			if err := writeNumber(out, a); err != nil {
-				return err
-			}
-		case compiler.PrintUnary:
-			if err := writeUnary(out, a); err != nil {
-				return err
-			}
-		case compiler.Add:
-			if s.Other == 0 {
-				a.Add(a, big.NewInt(s.Amount))
-			} else {
-				a.Add(a, b)
-			}
-		case compiler.Decrement:
-			if a.Sign() > 0 {
-				a.Sub(a, one)
-			}
-		case compiler.Swap:
-			regs[s.Target], regs[s.Other] = b, a
-		case compiler.AssertAtMost:
-			if a.Cmp(b) > 0 {
-				return fmt.Errorf("%d:1 Broken oath, %s outweighs %s", s.Line, s.Target, s.Other)
-			}
-		case compiler.IfGreater, compiler.IfEqual, compiler.IfDifferent, compiler.IfPrefix, compiler.IfInvalidNumber:
-			var enter bool
-			switch s.Op {
-			case compiler.IfGreater:
-				enter = a.Cmp(b) > 0
-			case compiler.IfEqual:
-				enter = texts[s.Target] == s.Text
-			case compiler.IfDifferent:
-				enter = texts[s.Target] != s.Text
-			case compiler.IfPrefix:
-				texts[s.Target], enter = strings.CutPrefix(texts[s.Target], s.Text)
-			case compiler.IfInvalidNumber:
-				value := texts[s.Target]
-				enter = len(value) == 0 || int64(len(value)) > s.Amount || strings.Trim(value, "0123456789") != ""
-				if !enter {
-					b.SetString(value, 10)
-				}
-			}
-			if enter {
-				parents = append(parents, current)
-				current = frame{body: s.Body}
-			}
-		case compiler.WhilePositive:
-			// Count every loop iteration when execution is bounded.
-			if a.Sign() > 0 && (budget > 0 || !regs.countdown(s.Target, s.Body)) {
-				current.index--
-				parents = append(parents, current)
-				current = frame{body: s.Body}
-			}
-		case compiler.Left:
-			bits.move(-1)
-		case compiler.Right:
-			bits.move(1)
-		case compiler.Flip:
-			bits.flip()
-		case compiler.Emit:
-			sign := "𓂜"
-			if bits.isSet() {
-				sign = "𓏺"
-			}
-			if _, err := out.WriteString(sign); err != nil {
-				return err
-			}
-		case compiler.Loop:
-			if bits.isSet() {
-				current.index--
-				parents = append(parents, current)
-				current = frame{body: s.Body}
+			if weighing != nil {
+				pending.add(weighing)
 			}
 		}
 	}
+	return nil
+}
+
+func deliver(pending *schedule, now *big.Int, names map[string]bool, output io.Writer) error {
+	var line strings.Builder
+	for len(pending.queue) != 0 && pending.queue[0].due.Cmp(now) == 0 {
+		w := pending.queue[0]
+		pending.remove(w)
+		if w.answer.Kind == compiler.Speak {
+			for _, name := range w.answer.Names {
+				names[name.Text] = true
+			}
+			continue
+		}
+		if line.Len() != 0 {
+			line.WriteByte(' ')
+		}
+		if w.answer.Kind == compiler.WriteSigns {
+			line.WriteString(w.answer.Signs)
+		} else {
+			line.WriteString(compiler.FormatNumeral(w.value))
+		}
+	}
+	// Write before any feather in this breath can wait for the listener.
+	if line.Len() != 0 {
+		line.WriteByte('\n')
+		if _, err := io.WriteString(output, line.String()); err != nil {
+			return fmt.Errorf("Thoth cannot write: %w", err)
+		}
+	}
+	return nil
+}
+
+func (r rule) startWeighing(now *big.Int, order int, names map[string]bool, input *listener) (*weighing, error) {
+	for _, name := range r.feather.Call {
+		if !names[name.Text] {
+			return nil, nil
+		}
+	}
+	for _, name := range r.feather.Denied {
+		if names[name.Text] {
+			return nil, nil
+		}
+	}
+	var value *big.Int
+	if r.written != nil {
+		value = r.written.silence()
+		if value == nil {
+			return nil, nil
+		}
+	}
+	gap := r.numeral
+	if r.heartPhrase != nil {
+		gap = r.heartPhrase.silence()
+	} else if gap == nil {
+		var err error
+		gap, err = input.hear()
+		if err != nil {
+			return nil, r.feather.Pos.Errorf("%v", err)
+		}
+	}
+	if gap == nil {
+		return nil, nil
+	}
+	if r.feather.Answer.Kind == compiler.WriteSilence {
+		value = gap
+	}
+	due := new(big.Int).Add(now, gap)
+	due.Add(due, nextBreath)
+	return &weighing{due: due, began: now, order: order, answer: r.feather.Answer, denied: r.feather.Denied, value: value}, nil
+}
+
+type listener struct {
+	scanner *bufio.Scanner
+}
+
+func (l *listener) hear() (*big.Int, error) {
+	if !l.scanner.Scan() {
+		if err := l.scanner.Err(); err != nil {
+			return nil, fmt.Errorf("cannot hear a number: %w", err)
+		}
+		return nil, nil
+	}
+	word := l.scanner.Text()
+	if strings.IndexFunc(word, func(r rune) bool { return r < '0' || r > '9' }) < 0 {
+		n, _ := new(big.Int).SetString(word, 10)
+		return n, nil
+	}
+	if n, ok := compiler.ParseNumeral(word); ok {
+		return n, nil
+	}
+	return nil, fmt.Errorf("expected a decimal number or a canonical numeral, heard %q", word)
 }

@@ -2,103 +2,100 @@
 
 [中文逐行翻译](#圣书体逐行中译)
 
-[𓊵.maat](𓊵.maat) finds the largest total you can collect from a row of altars if you must skip at least one altar between any two you take. It prints the maximum total as a decimal integer.
+[𓊵.maat](𓊵.maat) finds the largest total you can collect from a row of altars if you must skip at least one altar between any two you take. The speaker of [spell 125](https://www.ucl.ac.uk/museums-static/digitalegypt/literature/religious/bd125a.html) swears, "I have not reduced the offerings in the temples."
 
 ## Run
 
-From this folder with Go 1.22 or later, pass the number of altars followed by one nonnegative integer per altar. Spaces and line breaks both separate fields.
-
-In PowerShell, run
-
-```powershell
-'6 5 1 4 2 0 2' | go run ../../../cmd/maat ./𓊵.maat
-```
-
-In a POSIX shell, run
+From this folder with Go 1.22 or later, pass the number of altars followed by one number per altar. Spaces and line breaks both separate numbers.
 
 ```sh
-printf '6\n5 1 4 2 0 2\n' | go run ../../../cmd/maat ./𓊵.maat
+echo 6 5 1 4 2 0 2 | go run ../../../cmd/maat ./𓊵.maat
 ```
 
-The first `6` is the count. Taking altars 1, 3 and 6 gives `5 + 4 + 2`, so the program prints `11` followed by a newline. An input of `0` means there are no altars and produces `0`.
+The first `6` is the count. Taking altars 1, 3 and 6 gives 5 + 4 + 2, so the poem prints 𓎆𓏺, which is 11. An input of `0` means there are no altars and prints 𓄤.
 
-## How the program chooses
+## How the poem chooses
 
-The program reads each offering once. It keeps two possible totals for the current altar.
+The poem hears each offering once. It keeps two possible totals for the current altar.
 
-| Choice | Register | How the total changes |
+| Choice | Silence of | How it changes |
 | --- | --- | --- |
-| Skip | Ra 𓁚 | Keep the larger of the two previous totals. |
-| Take | Thoth 𓁟 | Add the current offering to the previous skip total. |
+| Leave | door 𓉿, setting aside 𓎝 | The larger of the two previous totals. Both arrive as 𓎝 and the later arrival is the one remembered. |
+| Take | hall 𓉐, stairs 𓊍, offering 𓊵 | The previous leave total, then this offering, one silence after the other |
 
-Anubis 𓁢 computes the new take total before Ra changes. Ma'at 𓁦 counts the remaining altars. After the last altar the program prints the larger total. This dynamic programming approach uses four registers regardless of the number of altars.
+The silence of front 𓄂 and back 𓄖 counts the altars still to come after the current one. When both fall in one breath none are left, night comes, and the two totals arrive once more as 𓎟. The later arrival is the answer.
 
-[All examples](../../../.docs/examples.md) · [Register input and output](../../../.docs/language.md#named-registers)
+[All examples](../../../.docs/examples.md) · [Ways of saying things](../../../.docs/language.md#ways-of-saying-things)
 
 ## 圣书体逐行中译
 
-译文按 [Ma'at 语言规范](../../../.docs/language.md)解读。神名代表寄存器，供品数代表寄存器里的整数。
-
-### 隔坛取供
-
-[𓊵.maat](𓊵.maat) 共 20 行。每轮结束时，拉持有跳过这一座的最佳总数，托特持有取这一座的最佳总数。两者最初都为 0。下文沿用上方的输入 `6 5 1 4 2 0 2`。
+译文按 [Ma'at 语言规范](../../../.docs/language.md)解读。王名圈里的是名字，两个名字之间的沉默就是数。“心”是已经听过的沉默，“羽毛”是必须与它一样长的沉默。
 
 **第 1 行**　𓆓𓂧𓏏𓐍𓆑𓏏𓋴𓊪𓂋𓏏𓂻𓂋𓅱𓋴𓐍𓏏𓉗𓈖𓏏𓐙𓂝𓏏𓏭𓁦𓁦<br>
-抵达双重真理之殿时，应当诵读这些话。这是全篇的题名。
+抵达双重真理之殿时，应当诵读这些话。
 
-**第 2 行**　𓆓𓂧𓌃𓇋𓈖𓏌𓅱𓀀<br>
-努诵念以下言辞。此行点明诵者。
+**第 2 行**　𓆓𓂧𓌃𓇋𓈖𓍹𓉿𓍺𓍹𓎝𓍺𓍹𓉐𓍺𓍹𓊍𓍺𓍹𓊵𓍺𓍹𓇼𓍺𓍹𓄂𓍺<br>
+诵念：门，搁置，殿，阶，供品，黎明，首。两种方案的总数都从 0 开始。
 
-**第 3 行**　𓇋𓈖𓆓𓁷𓎡𓊹𓉻𓎟𓐙𓂝𓏏𓏭𓁦𓁦<br>
-向你致敬，伟大的神，双重真理之主。
+**第 4 行**　𓄣𓎼𓂋𓀁𓄔𓅓𓈖𓀀<br>
+心：我听见的沉默。
 
-**第 4 行**　𓇋𓅱𓀀𓂋𓐍𓎡𓅱𓇋𓂋𓈖𓎡<br>
-我知晓你的名字。从这里起，以神名指代寄存器。
+**第 5 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓇼𓍺𓍹𓄖𓍺<br>
+羽毛：黎明与尾之间的沉默。读入祭坛数。首占去黎明后的一息，所以首尾之间少 1；若没有祭坛，首尾同息。
 
-**第 5 行**　𓋴𓆓𓅓𓀀𓎛𓋴𓃀𓈖𓁦<br>
-让玛阿特 𓁦 听取祭坛总数。示例输入的第一个数是 6，所以有六座祭坛待处理。
+**第 6 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓌃𓍺𓍹𓊵𓍺𓎛𓈖𓂝𓍹𓎛𓋴𓃀𓍺<br>
+羽毛：呼唤与供品之间的沉默；计数随供品同来。读入这一座的供品数。
 
-**第 6 行**　𓅱𓎛𓅓𓀀𓌃𓈖𓁦<br>
-只要玛阿特所记的数仍大于 0，就再处理一座祭坛。若没有祭坛，直接转到第 15 行。
+**第 8 行**　𓄣𓎼𓂋𓀁𓈖𓍹𓄂𓍺𓍹𓄖𓍺<br>
+心：首与尾之间的沉默。
 
-**第 7 行**　𓋴𓆓𓅓𓀀𓎛𓋴𓃀𓈖𓁢<br>
-让阿努比斯 𓁢 读入当前祭坛的供品数，覆盖他手中的旧数。第一次读到 5。
+**第 9 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓎛𓋴𓃀𓍺𓍹𓄖𓍺<br>
+羽毛：计数与尾之间的沉默。
 
-**第 8 行**　𓂞𓈖𓀀𓈖𓁢𓊵𓈖𓁚<br>
-给阿努比斯添上与拉 𓁚 等量的供品。要取当前祭坛，就只能接在上一座未取的方案之后。
+**第 11 行**　𓄣𓎼𓂋𓀁𓈖𓍹𓉿𓍺𓍹𓎝𓍺<br>
+心：门与搁置之间的沉默。
 
-**第 9 行**　𓇋𓂋𓅱𓂧𓈖𓄣𓈖𓁟𓂋𓄣𓈖𓁚<br>
-若托特 𓁟 的心比拉的重，说明上一座取供品所得的总数更大。
+**第 12 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓉿𓍺𓍹𓎝𓍺𓎛𓈖𓂝𓍹𓏛𓍺<br>
+羽毛：门与搁置之间的沉默；书卷同来，另存一份旧总数。
 
-**第 10 行**　𓈙𓃀𓈖𓀀𓊵𓈖𓁟𓎛𓈖𓂝𓊵𓈖𓁚<br>
-交换拉和托特的供品，使较大的总数归拉。跳过当前祭坛时，上座取或不取都可以。
+**第 13 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓇰𓍺𓍹𓎟𓍺𓎛𓈖𓂝𓍹𓇹𓍺<br>
+羽毛：夜与主之间的沉默；月同来。
 
-**第 11 行**　𓊵𓈖𓁟<br>
-愿托特安息。合上第 9 行的判断。拉现在持有跳过当前祭坛所能得到的最大总数。
+**第 15 行**　𓄣𓎼𓂋𓀁𓈖𓍹𓉐𓍺𓍹𓊍𓍺𓍹𓊵𓍺<br>
+心：殿、阶、供品之间的沉默。
 
-**第 12 行**　𓈙𓃀𓈖𓀀𓊵𓈖𓁟𓎛𓈖𓂝𓊵𓈖𓁢<br>
-交换托特和阿努比斯的供品。托特接过第 8 行算出的总数，代表取当前祭坛的方案。
+**第 16 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓉿𓍺𓍹𓎝𓍺<br>
+羽毛：门与搁置之间的沉默。两次“搁置”以较晚的为准，也就是较大的总数。
 
-**第 13 行**　𓈖𓎛𓅓𓈖𓀀𓊵𓅓𓂝𓁦<br>
-收回玛阿特的一份供品，待处理的祭坛数减一。
+**第 17 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓏛𓍺𓍹𓉐𓍺<br>
+羽毛：书卷与殿之间的沉默。等到这里，两个旧总数都已到齐。
 
-**第 14 行**　𓊵𓈖𓁦<br>
-愿玛阿特安息。回到第 6 行，若仍有祭坛，就继续读下一座的供品数。
+**第 18 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓇰𓍺𓍹𓎟𓍺<br>
+羽毛：夜与主之间的沉默。同样以较晚的为准。
 
-**第 15 行**　𓇋𓂋𓅱𓂧𓈖𓄣𓈖𓁟𓂋𓄣𓈖𓁚<br>
-处理完所有祭坛后，若托特的心比拉的重，说明取最后一座的方案更好。
+**第 19 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓇹𓍺𓍹𓂀𓍺<br>
+羽毛：月与眼之间的沉默。等两个总数到齐才睁眼。
 
-**第 16 行**　𓈙𓃀𓈖𓀀𓊵𓈖𓁟𓎛𓈖𓂝𓊵𓈖𓁚<br>
-交换托特和拉的供品，把较大的总数交给拉。
+**第 21 行**　𓄣𓎼𓂋𓀁𓈖𓍹𓉿𓍺𓍹𓏛𓍺<br>
+心：门与书卷之间的沉默。
 
-**第 17 行**　𓊵𓈖𓁟<br>
-愿托特安息。合上第 15 行的判断。无论是否发生交换，拉手中都是最终答案。
+**第 22 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓉐𓍺𓍹𓊍𓍺𓎛𓈖𓂝𓍹𓌃𓍺<br>
+羽毛：殿与阶之间的沉默；呼唤同来。取这一座，只能接在搁置上一座的总数之后。
 
-**第 18 行**　𓏞𓁟𓎛𓋴𓃀𓈖𓁚<br>
-托特记下拉的供品数。用十进制输出最大总数并换行。示例取第 1、3、6 座，得到 `5 + 4 + 2 = 11`。
+**第 24 行**　𓄣𓎼𓂋𓀁𓈖𓄤<br>
+心：圆满的沉默。
 
-**第 19 行**　𓂜𓈖𓅓𓎛𓀀𓅓𓏏𓐍𓈖𓍝<br>
-我未曾动过天平的铅垂线。这句誓言标志着具名寄存器部分结束。
+**第 25 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓎛𓋴𓃀𓍺𓍹𓄂𓍺<br>
+羽毛：计数之后便是首。
 
-**第 20 行**　𓇋𓅱𓀀𓃂𓎡𓅱𓇋𓊗𓏽<br>
-我是纯洁的。末尾的 𓊗𓏽 表示此言诵念四次，整篇咒文至此结束。
+**第 26 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓄖𓍺𓂜𓆓𓂧𓀀𓍹𓄂𓍺𓍹𓉿𓍺<br>
+羽毛：尾至而我未曾说“首”，之后便是门。还有祭坛，再走一轮。
+
+**第 27 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓄖𓍺𓎛𓈖𓂝𓍹𓄂𓍺𓍹𓇰𓍺<br>
+羽毛：尾与首同息，之后便是夜。祭坛已尽。
+
+**第 28 行**　𓆄𓎼𓂋𓀁𓈖𓍹𓂀𓍺𓏞𓁟𓎼𓂋𓀁𓈖𓍹𓇰𓍺𓍹𓎟𓍺<br>
+羽毛：眼睁开之后，托特记下夜与主之间的沉默。
+
+**第 30 行**　𓇋𓅱𓀀𓃂𓎡𓅱𓇋𓊗𓏽<br>
+我是纯洁的，四遍。

@@ -4,7 +4,7 @@
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on all branch pushes and pull requests. The release workflow also calls it for the tagged commit before building release archives.
 
-Each matrix job checks formatting, runs `go vet ./...` and `go test ./...`, builds the standalone CLI and smoke-tests compilation and interpretation against the basic shared example. The output comparison is byte-for-byte, including the absence of a trailing newline. A formatting failure reports files to fix rather than rewriting them.
+Each matrix job checks formatting, runs `go vet ./...` and `go test ./...`, builds the standalone CLI and smoke-tests compilation and interpretation against the basic shared example. The output comparison is byte-for-byte, including the trailing newline. A formatting failure reports files to fix rather than rewriting them.
 
 The repository's `.gitattributes` pins Go source files and installer scripts to LF even when Windows Git enables `core.autocrlf`. This prevents checkout-only line-ending changes from failing `gofmt` or POSIX scripts; the same formatting gate remains enforced on every OS. Offline installer integration tests run through `go test ./...`, using temporary homes and fixture downloads. Windows tests substitute the user-environment persistence boundary rather than changing the developer's registry.
 

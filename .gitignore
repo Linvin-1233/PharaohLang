@@ -1,5 +1,6 @@
 /tmp
 /dist
+/.agent/
 
 # Track the shared example programs, tests and benchmarks.
 *.maat
